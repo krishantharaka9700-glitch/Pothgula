@@ -1,0 +1,3169 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POTHGULA PDF TOOLS — All Your PDF Tools in One Place</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#061224',
+              900: '#0B1F3A',
+              800: '#132C4E',
+              700: '#1C3D6B',
+            },
+            royal: {
+              500: '#2563EB',
+              600: '#1D4ED8',
+              700: '#1E40AF',
+            },
+            cyanbrand: {
+              400: '#22D3EE',
+              500: '#06B6D4',
+              600: '#0891B2',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Sinhala', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Sinhala', system-ui, -apple-system, sans-serif;
+    }
+    .drop-zone-active {
+      border-color: #06B6D4 !important;
+      background-color: rgba(6, 182, 212, 0.08) !important;
+    }
+    .canvas-stage {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.35) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .dark .canvas-stage {
+      background-image: radial-gradient(rgba(71, 85, 105, 0.45) 1px, transparent 1px);
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.4);
+      border-radius: 9999px;
+    }
+    .tool-card:hover {
+      transform: translateY(-2px);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-navy-900 dark:bg-navy-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-navy-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <button id="brand-logo-btn" class="flex items-center gap-2.5 text-left shrink-0 focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-navy-900 via-royal-600 to-cyanbrand-500 flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M8 13h8"/>
+            <path d="M8 17h5"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-extrabold tracking-tight text-sm sm:text-base text-navy-900 dark:text-white">POTHGULA</div>
+          <div class="text-[10px] font-semibold tracking-wider text-royal-600 dark:text-cyanbrand-400 uppercase">PDF TOOLS</div>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
+        <button data-nav="home" class="nav-link px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 transition" data-i18n="nav_home">Home</button>
+        <button data-nav="tools" class="nav-link px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 transition" data-i18n="nav_tools">All PDF Tools</button>
+        <button data-nav="editor" class="nav-link px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 transition" data-i18n="nav_edit">Edit PDF</button>
+        <button data-nav="ai-studio" class="nav-link px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 transition flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyanbrand-500"></i>
+          <span data-i18n="nav_ai">AI Studio</span>
+        </button>
+        <button data-nav="pricing" class="nav-link px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 transition" data-i18n="nav_pricing">Pricing</button>
+        <button data-nav="dashboard" class="nav-link px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 transition" data-i18n="nav_dashboard">Dashboard</button>
+        <button data-nav="admin" class="nav-link px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 transition" data-i18n="nav_admin">Admin</button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2">
+        <!-- Language Switcher -->
+        <button id="lang-toggle-btn" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-navy-800 transition flex items-center gap-1.5" title="Switch Language">
+          <i data-lucide="languages" class="w-3.5 h-3.5 text-royal-600 dark:text-cyanbrand-400"></i>
+          <span id="lang-label">සිංහල</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle-btn" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-navy-800 transition" title="Toggle Theme">
+          <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Auth Button -->
+        <button id="open-auth-btn" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-navy-800 transition" data-i18n="nav_login">Login</button>
+
+        <!-- Premium Button -->
+        <button data-nav="pricing" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-royal-600 to-cyanbrand-500 text-white text-sm font-semibold shadow-sm hover:opacity-95 transition">
+          <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+          <span data-i18n="nav_premium">Premium</span>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-navy-800">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 px-4 py-3 space-y-1">
+      <button data-nav="home" class="mobile-nav-item w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-navy-800" data-i18n="nav_home">Home</button>
+      <button data-nav="tools" class="mobile-nav-item w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-navy-800" data-i18n="nav_tools">All PDF Tools</button>
+      <button data-nav="editor" class="mobile-nav-item w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-navy-800" data-i18n="nav_edit">Edit PDF</button>
+      <button data-nav="ai-studio" class="mobile-nav-item w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-navy-800" data-i18n="nav_ai">AI Studio</button>
+      <button data-nav="pricing" class="mobile-nav-item w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-navy-800" data-i18n="nav_pricing">Pricing</button>
+      <button data-nav="dashboard" class="mobile-nav-item w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-navy-800" data-i18n="nav_dashboard">Dashboard</button>
+      <button data-nav="admin" class="mobile-nav-item w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-navy-800" data-i18n="nav_admin">Admin</button>
+      <button data-nav="about" class="mobile-nav-item w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-navy-800" data-i18n="nav_about">About & Contact</button>
+      <div class="pt-2 flex gap-2">
+        <button id="mobile-auth-btn" class="flex-1 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-medium" data-i18n="nav_login">Login</button>
+        <button data-nav="pricing" class="mobile-nav-item flex-1 py-2 rounded-lg bg-royal-600 text-white text-sm font-semibold" data-i18n="nav_premium">Premium</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main id="app-root" class="flex-1"></main>
+
+  <!-- Footer -->
+  <footer class="bg-navy-900 text-slate-300 border-t border-slate-800 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div class="space-y-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-royal-600 to-cyanbrand-500 flex items-center justify-center text-white font-bold text-sm">P</div>
+          <span class="font-extrabold text-white tracking-tight">POTHGULA PDF TOOLS</span>
+        </div>
+        <p class="text-sm text-slate-400" data-i18n="footer_desc">
+          Bilingual (Sinhala & English) PDF editing, conversion, organization, OCR, and AI document suite built for students, teachers, and professionals.
+        </p>
+      </div>
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-3" data-i18n="footer_tools">Popular Tools</h4>
+        <ul class="space-y-2 text-sm">
+          <li><button data-open-tool="merge" class="hover:text-cyanbrand-400 transition">Merge PDF</button></li>
+          <li><button data-open-tool="split" class="hover:text-cyanbrand-400 transition">Split PDF</button></li>
+          <li><button data-open-tool="edit-pdf" class="hover:text-cyanbrand-400 transition">Edit PDF (Sinhala & EN)</button></li>
+          <li><button data-open-tool="jpg-to-pdf" class="hover:text-cyanbrand-400 transition">JPG to PDF</button></li>
+          <li><button data-open-tool="watermark" class="hover:text-cyanbrand-400 transition">Add Watermark</button></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-3" data-i18n="footer_platform">Platform</h4>
+        <ul class="space-y-2 text-sm">
+          <li><button data-nav="ai-studio" class="hover:text-cyanbrand-400 transition" data-i18n="nav_ai">AI PDF Studio</button></li>
+          <li><button data-nav="pricing" class="hover:text-cyanbrand-400 transition" data-i18n="nav_pricing">Pricing & PayHere</button></li>
+          <li><button data-nav="dashboard" class="hover:text-cyanbrand-400 transition" data-i18n="nav_dashboard">User Dashboard</button></li>
+          <li><button data-nav="admin" class="hover:text-cyanbrand-400 transition" data-i18n="nav_admin">Admin Panel</button></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-3" data-i18n="footer_company">Company</h4>
+        <ul class="space-y-2 text-sm">
+          <li><button data-nav="about" class="hover:text-cyanbrand-400 transition" data-i18n="nav_about">About Us & Contact</button></li>
+          <li class="text-xs text-slate-400 pt-2">
+            <span class="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span data-i18n="footer_privacy">Client-side tools run 100% locally in your browser.</span>
+            </span>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+      © 2026 POTHGULA PDF TOOLS. All Your PDF Tools in One Place.
+    </div>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold" data-i18n="auth_title">POTHGULA Account</h3>
+        <button id="close-auth-btn" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-200 mb-4 flex gap-2.5">
+        <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
+        <div data-i18n="auth_notice">
+          Supabase Authentication & PostgreSQL RLS require server environment keys (SUPABASE_URL, SUPABASE_ANON_KEY). You can use all browser-based PDF tools immediately in Local Workspace mode.
+        </div>
+      </div>
+      <form id="auth-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1" data-i18n="auth_email">Email Address</label>
+          <input id="auth-email-input" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-950 text-sm focus:ring-2 focus:ring-royal-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1" data-i18n="auth_password">Password</label>
+          <input id="auth-pass-input" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-950 text-sm focus:ring-2 focus:ring-royal-500 outline-none" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-royal-600 hover:bg-royal-700 text-white font-semibold text-sm transition" data-i18n="auth_continue">
+          Continue in Local Workspace
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Signature Pad Modal -->
+  <div id="sig-modal" class="hidden fixed inset-0 z-50 bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl animate-fade">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold" data-i18n="sig_title">Create Signature</h3>
+        <button id="close-sig-btn" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="flex gap-2 mb-3">
+        <button id="sig-tab-draw" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-royal-600 text-white">Draw</button>
+        <button id="sig-tab-type" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-800">Type (EN / සිංහල)</button>
+      </div>
+      <div id="sig-draw-panel">
+        <canvas id="sig-canvas" width="380" height="160" class="w-full h-40 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white cursor-crosshair touch-none"></canvas>
+        <div class="flex justify-between items-center mt-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-500">Ink:</span>
+            <button data-sig-color="#0B1F3A" class="w-5 h-5 rounded-full bg-[#0B1F3A] ring-2 ring-offset-1 ring-royal-500"></button>
+            <button data-sig-color="#1D4ED8" class="w-5 h-5 rounded-full bg-[#1D4ED8]"></button>
+            <button data-sig-color="#DC2626" class="w-5 h-5 rounded-full bg-[#DC2626]"></button>
+          </div>
+          <button id="sig-clear-btn" class="text-xs font-semibold text-rose-600 hover:underline">Clear</button>
+        </div>
+      </div>
+      <div id="sig-type-panel" class="hidden space-y-2">
+        <input id="sig-type-input" type="text" placeholder="Type your name / ඔබේ නම..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-950 text-lg italic" />
+        <div id="sig-type-preview" class="h-24 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-3xl italic text-navy-900 font-serif px-4 overflow-hidden">Signature</div>
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="sig-cancel-btn" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Cancel</button>
+        <button id="sig-apply-btn" class="px-4 py-2 rounded-xl bg-royal-600 hover:bg-royal-700 text-white text-sm font-semibold">Add to PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Configure PDF.js worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // =========================================================================
+    // 1. I18N DICTIONARY (English & Sinhala)
+    // =========================================================================
+    const I18N = {
+      en: {
+        nav_home: 'Home',
+        nav_tools: 'All PDF Tools',
+        nav_edit: 'Edit PDF',
+        nav_ai: 'AI Studio',
+        nav_pricing: 'Pricing',
+        nav_dashboard: 'Dashboard',
+        nav_admin: 'Admin',
+        nav_about: 'About & Contact',
+        nav_login: 'Login',
+        nav_premium: 'Premium',
+        hero_badge: 'Bilingual PDF Suite • සිංහල & English',
+        hero_title: 'All Your PDF Tools in One Place.',
+        hero_sub: 'Edit, Convert, Compress, Organize and Manage Your PDF Documents Easily — with full Sinhala Unicode & English support.',
+        hero_upload: 'Open PDF in Editor',
+        hero_sample: 'Try Sample Bilingual PDF',
+        hero_drop: 'Drop any PDF here to open in the PDF Editor, or pick a tool below',
+        search_placeholder: 'Search PDF tools (e.g., Merge, Split, Sinhala, Watermark, OCR)...',
+        sec_popular: 'Popular PDF Tools',
+        sec_organize: 'Organize PDF',
+        sec_edit: 'Edit PDF',
+        sec_convert: 'Convert PDF',
+        sec_security: 'PDF Security',
+        sec_advanced: 'Advanced PDF',
+        sec_ai: 'AI PDF Studio',
+        sec_why: 'Why Choose POTHGULA?',
+        sec_pricing: 'Simple, Transparent Pricing',
+        sec_faq: 'Frequently Asked Questions',
+        badge_live: 'Live in Browser',
+        badge_backend: 'Backend Required',
+        footer_desc: 'Bilingual (Sinhala & English) PDF editing, conversion, organization, OCR, and AI document suite built for students, teachers, and professionals.',
+        footer_tools: 'Popular Tools',
+        footer_platform: 'Platform',
+        footer_company: 'Company',
+        footer_privacy: 'Client-side tools run 100% locally in your browser.',
+        auth_title: 'POTHGULA Account',
+        auth_notice: 'Supabase Authentication & PostgreSQL RLS require server environment keys (SUPABASE_URL, SUPABASE_ANON_KEY). You can use all browser-based PDF tools immediately in Local Workspace mode.',
+        auth_email: 'Email Address',
+        auth_password: 'Password',
+        auth_continue: 'Continue in Local Workspace',
+        sig_title: 'Create Signature',
+        back_tools: 'Back to All Tools',
+        process_btn: 'Process & Download PDF',
+        singlish_hint: 'Singlish Mode ON: type e.g. "ayubowan" → "ආයුබෝවන්"',
+      },
+      si: {
+        nav_home: 'මුල් පිටුව',
+        nav_tools: 'සියලුම මෙවලම්',
+        nav_edit: 'PDF සංස්කරණය',
+        nav_ai: 'AI මැදිරිය',
+        nav_pricing: 'මිල ගණන්',
+        nav_dashboard: 'ඩෑෂ්බෝඩ්',
+        nav_admin: 'පරිපාලන',
+        nav_about: 'අප ගැන',
+        nav_login: 'පිවිසෙන්න',
+        nav_premium: 'ප්‍රීමියම්',
+        hero_badge: 'ද්විභාෂා PDF වේදිකාව • සිංහල සහ English',
+        hero_title: 'ඔබගේ සියලුම PDF කටයුතු එකම තැනකින්!',
+        hero_sub: 'සිංහල සහ English PDF ලේඛන පහසුවෙන් Edit, Convert, Compress සහ Organize කරගන්න.',
+        hero_upload: 'PDF එකක් Editor තුළ විවෘත කරන්න',
+        hero_sample: 'නියැදි සිංහල/EN PDF පරීක්ෂා කරන්න',
+        hero_drop: 'PDF ගොනුවක් මෙතැනට අදින්න (Drag & Drop) හෝ පහතින් මෙවලමක් තෝරන්න',
+        search_placeholder: 'PDF මෙවලම් සොයන්න (උදා: Merge, Split, Watermark, සිංහල)...',
+        sec_popular: 'ජනප්‍රිය PDF මෙවලම්',
+        sec_organize: 'PDF පිටු කළමනාකරණය (Organize)',
+        sec_edit: 'PDF සංස්කරණය (Edit)',
+        sec_convert: 'PDF පරිවර්තනය (Convert)',
+        sec_security: 'PDF ආරක්ෂාව (Security)',
+        sec_advanced: 'උසස් PDF මෙවලම් (Advanced)',
+        sec_ai: 'AI PDF මැදිරිය (AI Studio)',
+        sec_why: 'POTHGULA තෝරාගත යුත්තේ ඇයි?',
+        sec_pricing: 'සරල සහ පැහැදිලි මිල ගණන්',
+        sec_faq: 'නිතර අසන ප්‍රශ්න (FAQ)',
+        badge_live: 'සජීවීව ක්‍රියාත්මකයි',
+        badge_backend: 'Backend අවශ්‍යයි',
+        footer_desc: 'සිසුන්, ගුරුවරුන් සහ වෘත්තිකයන් සඳහා නිර්මාණය කළ සිංහල සහ English PDF සංස්කරණ, පරිවර්තන, OCR සහ AI වේදිකාව.',
+        footer_tools: 'ජනප්‍රිය මෙවලම්',
+        footer_platform: 'වේදිකාව',
+        footer_company: 'ආයතනය',
+        footer_privacy: 'සජීවී මෙවලම් 100% ඔබගේ browser එක තුළම ආරක්ෂිතව ක්‍රියා කරයි.',
+        auth_title: 'POTHGULA ගිණුම',
+        auth_notice: 'Supabase Authentication සහ PostgreSQL සඳහා server environment keys අවශ්‍ය වේ. එතෙක් ඔබට Local Workspace මාදිලියෙන් සියලුම browser PDF මෙවලම් භාවිත කළ හැක.',
+        auth_email: 'විද්‍යුත් තැපෑල (Email)',
+        auth_password: 'මුරපදය (Password)',
+        auth_continue: 'Local Workspace වෙත පිවිසෙන්න',
+        sig_title: 'අත්සන සාදන්න (Signature)',
+        back_tools: 'සියලුම මෙවලම් වෙත',
+        process_btn: 'සකසා PDF බාගත කරන්න',
+        singlish_hint: 'Singlish සක්‍රීයයි: "ayubowan" → "ආයුබෝවන්" ලෙස ටයිප් කරන්න',
+      }
+    };
+
+    // =========================================================================
+    // 2. SINGLISH TO SINHALA UNICODE PHONETIC CONVERTER
+    // =========================================================================
+    function convertSinglishToSinhala(input) {
+      if (!input) return '';
+      // Common quick words & phonetic mapping
+      const consonants = [
+        ['nndh', 'ඳ'], ['nnd', 'ඬ'], ['nng', 'ඟ'], ['th', 'ත'], ['dh', 'ද'],
+        ['ch', 'ච'], ['sh', 'ශ'], ['Sh', 'ෂ'], ['kh', 'ඛ'], ['gh', 'ඝ'],
+        ['jh', 'ඣ'], ['ph', 'ඵ'], ['bh', 'භ'], ['gn', 'ඥ'], ['kn', 'ඤ'],
+        ['nd', 'ඳ'], ['ng', 'ං'], ['k', 'ක'], ['g', 'ග'], ['c', 'ච'],
+        ['j', 'ජ'], ['t', 'ට'], ['d', 'ඩ'], ['n', 'න'], ['N', 'ණ'],
+        ['p', 'ප'], ['b', 'බ'], ['m', 'ම'], ['y', 'ය'], ['r', 'ර'],
+        ['l', 'ල'], ['L', 'ළ'], ['v', 'ව'], ['w', 'ව'], ['s', 'ස'],
+        ['h', 'හ'], ['f', 'ෆ']
+      ];
+      const vowelSigns = [
+        ['aa', 'ා'], ['ae', 'ැ'], ['aee', 'ෑ'], ['ii', 'ී'], ['ee', 'ී'],
+        ['uu', 'ූ'], ['oo', 'ෝ'], ['au', 'ෞ'], ['ai', 'ෛ'], ['ea', 'ේ'],
+        ['a', ''], ['i', 'ි'], ['u', 'ු'], ['e', 'ෙ'], ['o', 'ො']
+      ];
+      const indepVowels = [
+        ['aa', 'ආ'], ['aee', 'ඈ'], ['ae', 'ඇ'], ['ii', 'ඊ'], ['ee', 'ඊ'],
+        ['uu', 'ඌ'], ['oo', 'ඕ'], ['au', 'ඖ'], ['ai', 'ඓ'],
+        ['a', 'අ'], ['i', 'ඉ'], ['u', 'උ'], ['e', 'එ'], ['o', 'ඔ']
+      ];
+
+      let out = '';
+      let i = 0;
+      while (i < input.length) {
+        const rest = input.slice(i);
+        // Check consonant first
+        let matchedC = null;
+        for (const [k, v] of consonants) {
+          if (rest.startsWith(k)) { matchedC = [k, v]; break; }
+        }
+        if (matchedC) {
+          i += matchedC[0].length;
+          const afterC = input.slice(i);
+          if (matchedC[1] === 'ං') {
+            out += 'ං';
+            continue;
+          }
+          // Check vowel sign after consonant
+          let matchedV = null;
+          for (const [vk, vv] of vowelSigns) {
+            if (afterC.startsWith(vk)) { matchedV = [vk, vv]; break; }
+          }
+          if (matchedV) {
+            out += matchedC[1] + matchedV[1];
+            i += matchedV[0].length;
+          } else {
+            // Hal kirima
+            out += matchedC[1] + '්';
+          }
+          continue;
+        }
+        // Check independent vowel
+        let matchedIV = null;
+        for (const [vk, vv] of indepVowels) {
+          if (rest.startsWith(vk)) { matchedIV = [vk, vv]; break; }
+        }
+        if (matchedIV) {
+          out += matchedIV[1];
+          i += matchedIV[0].length;
+          continue;
+        }
+        out += input[i];
+        i++;
+      }
+      return out;
+    }
+
+    // =========================================================================
+    // 3. COMPLETE TOOL CATALOG (All 45+ Tools from Master Spec)
+    // =========================================================================
+    const TOOLS = [
+      // ORGANIZE PDF (All 8 Live in Browser)
+      { id: 'merge', cat: 'organize', popular: true, live: true, icon: 'layers', color: 'text-royal-600 bg-blue-50 dark:bg-blue-950/50', name: { en: 'Merge PDF', si: 'PDF එකතු කරන්න (Merge)' }, desc: { en: 'Combine multiple PDF files into one document in your preferred order.', si: 'PDF ගොනු කිහිපයක් කැමති පිළිවෙළට එක ගොනුවකට එකතු කරන්න.' }, endpoint: 'POST /api/pdf/merge' },
+      { id: 'split', cat: 'organize', popular: true, live: true, icon: 'scissors', color: 'text-cyanbrand-600 bg-cyan-50 dark:bg-cyan-950/50', name: { en: 'Split PDF', si: 'PDF කොටස් කරන්න (Split)' }, desc: { en: 'Split a PDF by page range into a new downloadable document.', si: 'PDF එකක අවශ්‍ය පිටු පරාසය වෙනම ගොනුවක් ලෙස වෙන් කරන්න.' }, endpoint: 'POST /api/pdf/split' },
+      { id: 'extract-pages', cat: 'organize', popular: false, live: true, icon: 'file-output', color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-950/50', name: { en: 'Extract Pages', si: 'පිටු උපුටා ගන්න' }, desc: { en: 'Extract specific page numbers (e.g. 1, 3, 5) into a new PDF.', si: 'තෝරාගත් පිටු අංක පමණක් වෙනම PDF එකකට ගන්න.' }, endpoint: 'POST /api/pdf/extract' },
+      { id: 'delete-pages', cat: 'organize', popular: false, live: true, icon: 'trash-2', color: 'text-rose-600 bg-rose-50 dark:bg-rose-950/50', name: { en: 'Delete Pages', si: 'පිටු මකන්න' }, desc: { en: 'Remove unwanted pages from your PDF document cleanly.', si: 'අනවශ්‍ය පිටු PDF ගොනුවෙන් ඉවත් කරන්න.' }, endpoint: 'POST /api/pdf/delete-pages' },
+      { id: 'organize-pages', cat: 'organize', popular: false, live: true, icon: 'layout-grid', color: 'text-violet-600 bg-violet-50 dark:bg-violet-950/50', name: { en: 'Organize PDF Pages', si: 'පිටු පෙළගස්වන්න' }, desc: { en: 'Visually reorder, rotate, duplicate, or delete PDF pages.', si: 'පිටු preview බලමින් පිළිවෙළ මාරු කරන්න, කරකවන්න, මකන්න.' }, endpoint: 'POST /api/pdf/organize' },
+      { id: 'rotate', cat: 'organize', popular: false, live: true, icon: 'rotate-cw', color: 'text-sky-600 bg-sky-50 dark:bg-sky-950/50', name: { en: 'Rotate PDF', si: 'PDF කරකවන්න (Rotate)' }, desc: { en: 'Rotate all or selected PDF pages by 90°, 180°, or 270°.', si: 'PDF පිටු 90°, 180°, හෝ 270° කෝණ වලින් කරකවන්න.' }, endpoint: 'POST /api/pdf/rotate' },
+      { id: 'crop', cat: 'organize', popular: false, live: true, icon: 'crop', color: 'text-teal-600 bg-teal-50 dark:bg-teal-950/50', name: { en: 'Crop PDF', si: 'PDF කපා සකසන්න (Crop)' }, desc: { en: 'Trim page margins from top, bottom, left, and right.', si: 'පිටු වල අනවශ්‍ය වට මායිම් (margins) කපා ඉවත් කරන්න.' }, endpoint: 'POST /api/pdf/crop' },
+      { id: 'duplicate-pages', cat: 'organize', popular: false, live: true, icon: 'copy', color: 'text-blue-600 bg-blue-50 dark:bg-blue-950/50', name: { en: 'Duplicate Pages', si: 'පිටු පිටපත් කරන්න' }, desc: { en: 'Duplicate selected pages inside your PDF document.', si: 'තෝරාගත් පිටු වල අමතර පිටපත් PDF එකට එකතු කරන්න.' }, endpoint: 'POST /api/pdf/duplicate' },
+
+      // EDIT PDF (All 10 Live in Browser!)
+      { id: 'edit-pdf', cat: 'edit', popular: true, live: true, editorTool: 'select', icon: 'file-edit', color: 'text-royal-600 bg-blue-50 dark:bg-blue-950/50', name: { en: 'Edit PDF Workspace', si: 'PDF සංස්කරණ මැදිරිය' }, desc: { en: 'Full interactive editor: add Sinhala/English text, images, shapes, draw, highlight & sign.', si: 'සිංහල සහ English text, පින්තූර, අත්සන, shapes සහ drawing සමඟ PDF සංස්කරණය කරන්න.' }, endpoint: 'POST /api/pdf/edit' },
+      { id: 'add-text', cat: 'edit', popular: false, live: true, editorTool: 'text', icon: 'type', color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-950/50', name: { en: 'Add Text (EN & සිංහල)', si: 'අකුරු එකතු කරන්න (සිංහල/EN)' }, desc: { en: 'Insert crisp Sinhala Unicode (with Singlish typing) and English text anywhere.', si: 'Singlish හෝ Unicode මගින් සිංහල සහ English අකුරු කැමති තැනකට එකතු කරන්න.' }, endpoint: 'POST /api/pdf/edit' },
+      { id: 'add-images', cat: 'edit', popular: false, live: true, editorTool: 'image', icon: 'image-plus', color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50', name: { en: 'Add Images', si: 'පින්තූර එකතු කරන්න' }, desc: { en: 'Place PNG or JPG images and logos onto any PDF page.', si: 'ඕනෑම PDF පිටුවකට පින්තූර හෝ logos එකතු කරන්න.' }, endpoint: 'POST /api/pdf/edit' },
+      { id: 'add-signature', cat: 'edit', popular: false, live: true, editorTool: 'signature', icon: 'pen-tool', color: 'text-purple-600 bg-purple-50 dark:bg-purple-950/50', name: { en: 'Add Signature', si: 'අත්සන එකතු කරන්න' }, desc: { en: 'Draw or type your signature and place it directly on your PDF.', si: 'අතින් ඇඳලා හෝ ටයිප් කරලා අත්සන PDF එකට එකතු කරන්න.' }, endpoint: 'POST /api/pdf/edit' },
+      { id: 'highlight-pdf', cat: 'edit', popular: false, live: true, editorTool: 'highlight', icon: 'highlighter', color: 'text-amber-600 bg-amber-50 dark:bg-amber-950/50', name: { en: 'Highlight PDF', si: 'Highlight කරන්න' }, desc: { en: 'Highlight important lines and sections with translucent color.', si: 'වැදගත් කොටස් වර්ණවත්ව highlight කරන්න.' }, endpoint: 'POST /api/pdf/edit' },
+      { id: 'add-shapes', cat: 'edit', popular: false, live: true, editorTool: 'rect', icon: 'shapes', color: 'text-cyanbrand-600 bg-cyan-50 dark:bg-cyan-950/50', name: { en: 'Add Shapes', si: 'හැඩතල එකතු කරන්න' }, desc: { en: 'Add rectangles, whiteout boxes, and callouts onto PDF pages.', si: 'කොටු, whiteout boxes සහ හැඩතල PDF පිටු මත ඇඳීම.' }, endpoint: 'POST /api/pdf/edit' },
+      { id: 'draw-pdf', cat: 'edit', popular: false, live: true, editorTool: 'draw', icon: 'pencil', color: 'text-rose-600 bg-rose-50 dark:bg-rose-950/50', name: { en: 'Draw on PDF', si: 'PDF මත අඳින්න' }, desc: { en: 'Freehand draw annotations with mouse or touch input.', si: 'Mouse හෝ touch මගින් PDF මත නිදහසේ අඳින්න.' }, endpoint: 'POST /api/pdf/edit' },
+      { id: 'watermark', cat: 'edit', popular: false, live: true, icon: 'stamp', color: 'text-sky-600 bg-sky-50 dark:bg-sky-950/50', name: { en: 'Add Watermark', si: 'Watermark දමන්න' }, desc: { en: 'Stamp English or Sinhala diagonal watermarks with custom opacity.', si: 'සිංහල හෝ English watermark එකක් සියලුම පිටු වලට දමන්න.' }, endpoint: 'POST /api/pdf/watermark' },
+      { id: 'page-numbers', cat: 'edit', popular: false, live: true, icon: 'hash', color: 'text-slate-700 bg-slate-100 dark:bg-slate-800', name: { en: 'Add Page Numbers', si: 'පිටු අංක දමන්න' }, desc: { en: 'Automatically number pages in English or Sinhala format.', si: 'සියලුම පිටු වලට ස්වයංක්‍රීයව පිටු අංක එකතු කරන්න.' }, endpoint: 'POST /api/pdf/page-numbers' },
+      { id: 'header-footer', cat: 'edit', popular: false, live: true, icon: 'panel-top', color: 'text-teal-600 bg-teal-50 dark:bg-teal-950/50', name: { en: 'Add Header & Footer', si: 'Header සහ Footer දමන්න' }, desc: { en: 'Add custom English or Sinhala headers and footers across pages.', si: 'පිටු වල ඉහළින් සහ පහළින් සිංහල/English ශීර්ෂ එකතු කරන්න.' }, endpoint: 'POST /api/pdf/header-footer' },
+
+      // CONVERT PDF
+      { id: 'jpg-to-pdf', cat: 'convert', popular: true, live: true, icon: 'image', color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50', name: { en: 'JPG / PNG to PDF', si: 'පින්තූර PDF කරන්න' }, desc: { en: 'Convert one or multiple JPG/PNG images into a clean A4 or Fit PDF.', si: 'JPG හෝ PNG පින්තූර කිහිපයක් එක PDF ගොනුවක් බවට හරවන්න.' }, endpoint: 'POST /api/pdf/convert' },
+      { id: 'pdf-to-jpg', cat: 'convert', popular: false, live: true, icon: 'file-image', color: 'text-orange-600 bg-orange-50 dark:bg-orange-950/50', name: { en: 'PDF to JPG', si: 'PDF → JPG කරන්න' }, desc: { en: 'Render every PDF page as a high-resolution JPG image.', si: 'PDF පිටු උසස් තත්ත්වයේ JPG පින්තූර ලෙස බාගත කරන්න.' }, endpoint: 'POST /api/pdf/convert' },
+      { id: 'pdf-to-png', cat: 'convert', popular: false, live: true, icon: 'image-down', color: 'text-pink-600 bg-pink-50 dark:bg-pink-950/50', name: { en: 'PDF to PNG', si: 'PDF → PNG කරන්න' }, desc: { en: 'Convert PDF pages into crisp lossless PNG images.', si: 'PDF පිටු පැහැදිලි PNG පින්තූර බවට පත් කරන්න.' }, endpoint: 'POST /api/pdf/convert' },
+      { id: 'txt-to-pdf', cat: 'convert', popular: false, live: true, icon: 'file-text', color: 'text-blue-600 bg-blue-50 dark:bg-blue-950/50', name: { en: 'TXT to PDF (EN & සිංහල)', si: 'Text → PDF (සිංහල/EN)' }, desc: { en: 'Turn Sinhala or English notes/text into a formatted multi-page PDF.', si: 'සිංහල හෝ English සටහන් පහසුවෙන් PDF එකක් බවට හරවන්න.' }, endpoint: 'POST /api/pdf/convert' },
+      { id: 'pdf-to-word', cat: 'convert', popular: true, live: false, icon: 'file-type', color: 'text-blue-700 bg-blue-50 dark:bg-blue-950/50', name: { en: 'PDF to Word', si: 'PDF → Word කරන්න' }, desc: { en: 'Convert PDF to editable DOCX (requires FastAPI + LibreOffice backend).', si: 'PDF ගොනු Word (DOCX) බවට හැරවීම (Backend අවශ්‍යයි).' }, endpoint: 'POST /api/pdf/convert', backendReq: 'FastAPI + LibreOffice Headless / pdf2docx' },
+      { id: 'word-to-pdf', cat: 'convert', popular: true, live: false, icon: 'file-check', color: 'text-royal-600 bg-blue-50 dark:bg-blue-950/50', name: { en: 'Word to PDF', si: 'Word → PDF කරන්න' }, desc: { en: 'Convert DOCX/DOC files to PDF with Sinhala fonts (requires LibreOffice backend).', si: 'Word ලේඛන PDF බවට හැරවීම (LibreOffice Backend අවශ්‍යයි).' }, endpoint: 'POST /api/pdf/convert', backendReq: 'FastAPI + LibreOffice Headless' },
+      { id: 'pdf-to-excel', cat: 'convert', popular: false, live: false, icon: 'table', color: 'text-emerald-700 bg-emerald-50 dark:bg-emerald-950/50', name: { en: 'PDF to Excel', si: 'PDF → Excel කරන්න' }, desc: { en: 'Extract PDF tables into XLSX spreadsheets (requires PyMuPDF/Camelot backend).', si: 'PDF වගු Excel බවට හැරවීම (Backend අවශ්‍යයි).' }, endpoint: 'POST /api/pdf/convert', backendReq: 'FastAPI + PyMuPDF / Camelot' },
+      { id: 'excel-to-pdf', cat: 'convert', popular: false, live: false, icon: 'sheet', color: 'text-green-700 bg-green-50 dark:bg-green-950/50', name: { en: 'Excel to PDF', si: 'Excel → PDF කරන්න' }, desc: { en: 'Convert XLSX/CSV sheets to PDF (requires LibreOffice backend).', si: 'Excel ගොනු PDF බවට හැරවීම (Backend අවශ්‍යයි).' }, endpoint: 'POST /api/pdf/convert', backendReq: 'FastAPI + LibreOffice Headless' },
+      { id: 'pdf-to-ppt', cat: 'convert', popular: false, live: false, icon: 'presentation', color: 'text-orange-600 bg-orange-50 dark:bg-orange-950/50', name: { en: 'PDF to PowerPoint', si: 'PDF → PowerPoint' }, desc: { en: 'Convert PDF slides to PPTX (requires FastAPI backend).', si: 'PDF ගොනු PowerPoint බවට හැරවීම (Backend අවශ්‍යයි).' }, endpoint: 'POST /api/pdf/convert', backendReq: 'FastAPI + PyMuPDF + python-pptx' },
+      { id: 'ppt-to-pdf', cat: 'convert', popular: false, live: false, icon: 'projector', color: 'text-amber-700 bg-amber-50 dark:bg-amber-950/50', name: { en: 'PowerPoint to PDF', si: 'PowerPoint → PDF' }, desc: { en: 'Convert PPTX decks to PDF (requires LibreOffice backend).', si: 'PowerPoint ගොනු PDF බවට හැරවීම (Backend අවශ්‍යයි).' }, endpoint: 'POST /api/pdf/convert', backendReq: 'FastAPI + LibreOffice Headless' },
+      { id: 'html-to-pdf', cat: 'convert', popular: false, live: false, icon: 'code', color: 'text-cyanbrand-600 bg-cyan-50 dark:bg-cyan-950/50', name: { en: 'HTML to PDF', si: 'HTML → PDF කරන්න' }, desc: { en: 'Render webpages or HTML to PDF via WeasyPrint/Playwright backend.', si: 'HTML පිටු PDF බවට හැරවීම (Backend අවශ්‍යයි).' }, endpoint: 'POST /api/pdf/convert', backendReq: 'FastAPI + Playwright / WeasyPrint' },
+
+      // PDF SECURITY
+      { id: 'redact-pdf', cat: 'security', popular: false, live: true, editorTool: 'redact', icon: 'eye-off', color: 'text-slate-800 bg-slate-200 dark:bg-slate-800', name: { en: 'Redact PDF (Visual)', si: 'තොරතුරු වසන්න (Redact)' }, desc: { en: 'Cover sensitive information with opaque black redaction blocks in the editor.', si: 'සංවේදී තොරතුරු කළු පැහැති කොටු මගින් වසා දමන්න.' }, endpoint: 'POST /api/pdf/redact' },
+      { id: 'protect-pdf', cat: 'security', popular: true, live: false, icon: 'lock', color: 'text-rose-600 bg-rose-50 dark:bg-rose-950/50', name: { en: 'Protect PDF', si: 'PDF අගුළු දමන්න (Password)' }, desc: { en: 'AES-256 password encryption (requires FastAPI + pypdf/PyMuPDF backend).', si: 'PDF එකට මුරපදයක් දමා ආරක්ෂා කිරීම (Backend අවශ්‍යයි).' }, endpoint: 'POST /api/pdf/protect', backendReq: 'FastAPI + pypdf AES-256' },
+      { id: 'unlock-pdf', cat: 'security', popular: false, live: false, icon: 'unlock', color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50', name: { en: 'Unlock PDF', si: 'PDF අගුළු අරින්න' }, desc: { en: 'Remove password with owner authorization (requires FastAPI backend).', si: 'අවසර සහිතව PDF මුරපදය ඉවත් කිරීම (Backend අවශ්‍යයි).' }, endpoint: 'POST /api/pdf/unlock', backendReq: 'FastAPI + pypdf / pikepdf' },
+      { id: 'digital-signature', cat: 'security', popular: false, live: false, icon: 'shield-check', color: 'text-royal-600 bg-blue-50 dark:bg-blue-950/50', name: { en: 'Digital Signature (X.509)', si: 'ඩිජිටල් අත්සන (X.509)' }, desc: { en: 'Cryptographic PKCS#12 certificate signing (requires backend pyHanko).', si: 'ක්‍රිප්ටෝග්‍රැෆික් ඩිජිටල් අත්සන් (Backend අවශ්‍යයි).' }, endpoint: 'POST /api/pdf/sign', backendReq: 'FastAPI + pyHanko' },
+      { id: 'verify-signature', cat: 'security', popular: false, live: false, icon: 'badge-check', color: 'text-teal-600 bg-teal-50 dark:bg-teal-950/50', name: { en: 'Verify Signatures', si: 'අත්සන් තහවුරු කරන්න' }, desc: { en: 'Verify cryptographic signatures on PDF documents (requires backend).', si: 'PDF ඩිජිටල් අත්සන් පරීක්ෂා කිරීම (Backend අවශ්‍යයි).' }, endpoint: 'POST /api/pdf/verify', backendReq: 'FastAPI + pyHanko' },
+      { id: 'compare-pdf', cat: 'security', popular: false, live: false, icon: 'git-compare', color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-950/50', name: { en: 'Compare PDFs', si: 'PDF දෙකක් සසඳන්න' }, desc: { en: 'Side-by-side diff of two PDF versions (requires PyMuPDF backend).', si: 'PDF ලේඛන දෙකක වෙනස්කම් සැසඳීම (Backend අවශ්‍යයි).' }, endpoint: 'POST /api/pdf/compare', backendReq: 'FastAPI + PyMuPDF' },
+
+      // ADVANCED PDF
+      { id: 'compress', cat: 'advanced', popular: true, live: true, icon: 'minimize-2', color: 'text-cyanbrand-600 bg-cyan-50 dark:bg-cyan-950/50', name: { en: 'Compress PDF', si: 'PDF ප්‍රමාණය අඩු කරන්න' }, desc: { en: 'Optimize PDF object streams and strip metadata to reduce file size.', si: 'PDF ගොනුවේ ප්‍රමාණය (size) අඩු කර optimize කරගන්න.' }, endpoint: 'POST /api/pdf/compress' },
+      { id: 'extract-text', cat: 'advanced', popular: false, live: true, icon: 'file-search', color: 'text-royal-600 bg-blue-50 dark:bg-blue-950/50', name: { en: 'Extract Text', si: 'අකුරු උපුටා ගන්න' }, desc: { en: 'Extract embedded text page-by-page with copy and TXT export.', si: 'PDF එකේ ඇති සියලුම text පිටු අනුව උපුටා ගන්න.' }, endpoint: 'POST /api/pdf/extract-text' },
+      { id: 'edit-metadata', cat: 'advanced', popular: false, live: true, icon: 'tags', color: 'text-violet-600 bg-violet-50 dark:bg-violet-950/50', name: { en: 'Edit Metadata', si: 'Metadata සංස්කරණය' }, desc: { en: 'View and update PDF Title, Author, Subject, and Keywords.', si: 'PDF හි Title, Author, Subject සහ Keywords වෙනස් කරන්න.' }, endpoint: 'POST /api/pdf/metadata' },
+      { id: 'change-page-size', cat: 'advanced', popular: false, live: true, icon: 'maximize-2', color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-950/50', name: { en: 'Change Page Size', si: 'පිටු ප්‍රමාණය මාරු කරන්න' }, desc: { en: 'Standardize all PDF pages to A4, Letter, Legal, or A5.', si: 'සියලුම පිටු A4, Letter, Legal හෝ A5 ප්‍රමාණයට සකසන්න.' }, endpoint: 'POST /api/pdf/resize' },
+      { id: 'ocr-pdf', cat: 'advanced', popular: false, live: false, icon: 'scan-text', color: 'text-amber-600 bg-amber-50 dark:bg-amber-950/50', name: { en: 'OCR PDF (සිංහල + EN)', si: 'OCR (සිංහල + English)' }, desc: { en: 'Convert scanned Sinhala & English PDFs to searchable text via Tesseract OCR.', si: 'Scan කළ සිංහල සහ English PDF වල අකුරු හඳුනාගැනීම (Tesseract Backend අවශ්‍යයි).' }, endpoint: 'POST /api/pdf/ocr', backendReq: 'FastAPI + Tesseract OCR (sin+eng) + Celery' },
+      { id: 'repair-pdf', cat: 'advanced', popular: false, live: false, icon: 'wrench', color: 'text-rose-600 bg-rose-50 dark:bg-rose-950/50', name: { en: 'Repair PDF', si: 'දෝෂ සහිත PDF සාදන්න' }, desc: { en: 'Rebuild corrupted cross-reference tables via qpdf/Ghostscript backend.', si: 'වැඩ නොකරන PDF ගොනු පිළිසකර කිරීම (Backend අවශ්‍යයි).' }, endpoint: 'POST /api/pdf/repair', backendReq: 'FastAPI + pikepdf / Ghostscript' },
+      { id: 'extract-images', cat: 'advanced', popular: false, live: false, icon: 'images', color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50', name: { en: 'Extract Images', si: 'පින්තූර වෙන් කරගන්න' }, desc: { en: 'Extract all embedded raster images from a PDF (requires PyMuPDF backend).', si: 'PDF ඇතුළේ ඇති පින්තූර වෙන් කරගැනීම (Backend අවශ්‍යයි).' }, endpoint: 'POST /api/pdf/extract-images', backendReq: 'FastAPI + PyMuPDF' },
+      { id: 'extract-tables', cat: 'advanced', popular: false, live: false, icon: 'grid', color: 'text-teal-600 bg-teal-50 dark:bg-teal-950/50', name: { en: 'Extract Tables', si: 'වගු උපුටා ගන්න' }, desc: { en: 'Detect and export structured tables to CSV/Excel (requires backend).', si: 'PDF වගු CSV/Excel ලෙස ගැනීම (Backend අවශ්‍යයි).' }, endpoint: 'POST /api/pdf/extract-tables', backendReq: 'FastAPI + pdfplumber / Camelot' },
+      { id: 'booklet', cat: 'advanced', popular: false, live: false, icon: 'book-open', color: 'text-blue-600 bg-blue-50 dark:bg-blue-950/50', name: { en: 'Create PDF Booklet', si: 'PDF පොත් පිංචක් සාදන්න' }, desc: { en: 'Impose pages for double-sided booklet printing (requires backend).', si: 'මුද්‍රණය සඳහා booklet layout සැකසීම (Backend අවශ්‍යයි).' }, endpoint: 'POST /api/pdf/booklet', backendReq: 'FastAPI + pypdf imposition' },
+    ];
+
+    const AI_TOOLS = [
+      { id: 'summarize', icon: 'file-text', name: { en: 'AI PDF Summarizer', si: 'AI PDF සාරාංශය' }, endpoint: 'POST /api/ai/summarize' },
+      { id: 'chat', icon: 'message-square', name: { en: 'Chat with PDF (RAG)', si: 'PDF සමඟ කතා කරන්න' }, endpoint: 'POST /api/ai/chat' },
+      { id: 'notes', icon: 'notebook-pen', name: { en: 'AI Notes Generator', si: 'AI සටහන් සාදන්න' }, endpoint: 'POST /api/ai/generate-notes' },
+      { id: 'quiz', icon: 'help-circle', name: { en: 'AI Quiz Generator', si: 'AI ප්‍රශ්නාවලි' }, endpoint: 'POST /api/ai/generate-quiz' },
+      { id: 'mcq', icon: 'list-checks', name: { en: 'AI MCQ Generator', si: 'AI බහුවරණ (MCQ)' }, endpoint: 'POST /api/ai/generate-mcq' },
+      { id: 'flashcards', icon: 'layers', name: { en: 'AI Flashcard Generator', si: 'AI Flashcards' }, endpoint: 'POST /api/ai/flashcards' },
+      { id: 'translate', icon: 'languages', name: { en: 'AI Translator (EN ↔ සිංහල)', si: 'AI පරිවර්තකය (EN ↔ සිංහල)' }, endpoint: 'POST /api/ai/translate' },
+      { id: 'grammar', icon: 'spell-check', name: { en: 'AI Grammar Checker', si: 'AI ව්‍යාකරණ පරීක්ෂාව' }, endpoint: 'POST /api/ai/grammar' },
+      { id: 'keypoints', icon: 'list', name: { en: 'AI Key Points Extractor', si: 'ප්‍රධාන කරුණු උපුටා ගැනීම' }, endpoint: 'POST /api/ai/key-points' },
+      { id: 'tables', icon: 'table', name: { en: 'AI Table Extractor', si: 'AI වගු උපුටා ගැනීම' }, endpoint: 'POST /api/ai/extract-tables' },
+      { id: 'answers', icon: 'check-circle', name: { en: 'AI Answer Generator', si: 'AI පිළිතුරු සාදන්න' }, endpoint: 'POST /api/ai/answers' },
+    ];
+
+    // =========================================================================
+    // 4. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      lang: 'en',
+      theme: 'light',
+      view: 'home', // home | tools | tool | editor | ai-studio | pricing | dashboard | admin | about
+      activeToolId: null,
+      searchQuery: '',
+      toolsCategoryFilter: 'all',
+      billingCycle: 'monthly', // monthly | annual
+      user: { loggedIn: false, email: 'guest@local.pothgula', plan: 'Free (Local Workspace)' },
+      disabledTools: new Set(),
+      maxUploadMb: 25,
+      history: [],
+      // Tool workspace state
+      toolFiles: [],
+      organizePages: [], // { pageIndex, rotation, deleted, id }
+      extractedTextPages: [],
+      pdfToImgResults: [],
+      // Editor workspace state
+      editor: {
+        fileName: '',
+        pdfBytes: null,
+        pdfDocJs: null,
+        numPages: 0,
+        currentPage: 1,
+        scale: 1.25,
+        activeTool: 'text', // select | text | highlight | rect | redact | draw | image | signature
+        singlishEnabled: true,
+        textColor: '#0B1F3A',
+        fontSize: 20,
+        strokeColor: '#1D4ED8',
+        strokeWidth: 3,
+        highlightColor: 'rgba(250, 204, 21, 0.42)',
+        annotations: {}, // pageNum -> array of annotation objects
+        undoStack: [],
+        redoStack: [],
+        pageOrder: [], // array of { origPage: 1..N, rotation: 0|90|180|270 }
+        isDrawing: false,
+        currentPath: null,
+        dragStart: null,
+        pendingImageDataUrl: null,
+      },
+      // AI Studio state
+      ai: {
+        activeTool: 'summarize',
+        fileName: '',
+        extractedText: '',
+        chunks: [],
+        pageCount: 0,
+      }
+    };
+
+    // Load saved preferences safely
+    try {
+      const savedLang = localStorage.getItem('pothgula_lang');
+      if (savedLang === 'en' || savedLang === 'si') state.lang = savedLang;
+      const savedTheme = localStorage.getItem('pothgula_theme');
+      if (savedTheme === 'dark') {
+        state.theme = 'dark';
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-navy-900 dark:bg-royal-600 text-white',
+        warning: 'bg-amber-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 animate-fade ${colors[type] || colors.info}`;
+      el.innerHTML = `<span class="flex-1">${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 3400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function recordHistory(toolName, fileName, outputSize) {
+      state.history.unshift({
+        id: Date.now() + Math.random(),
+        tool: toolName,
+        file: fileName,
+        size: formatBytes(outputSize),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      if (state.history.length > 30) state.history.pop();
+    }
+
+    function downloadBytes(bytes, filename, mime = 'application/pdf') {
+      const blob = new Blob([bytes], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    // =========================================================================
+    // 5. HIGH-DPI UNICODE (SINHALA + ENGLISH) TEXT-TO-PNG HELPER FOR PDF-LIB
+    // =========================================================================
+    function renderUnicodeTextToPng(text, { fontSize = 20, color = '#0B1F3A', bold = false, maxWidth = 520, align = 'left' } = {}) {
+      const dpr = 3;
+      const c = document.createElement('canvas');
+      const ctx = c.getContext('2d');
+      const fontSpec = `${bold ? '700' : '500'} ${fontSize}px "Noto Sans Sinhala", "Inter", sans-serif`;
+      ctx.font = fontSpec;
+
+      // Word wrap lines
+      const rawLines = String(text).split('\n');
+      const lines = [];
+      for (const rl of rawLines) {
+        if (!rl) { lines.push(''); continue; }
+        const words = rl.split(' ');
+        let cur = '';
+        for (const w of words) {
+          const test = cur ? `${cur} ${w}` : w;
+          if (ctx.measureText(test).width > maxWidth && cur) {
+            lines.push(cur);
+            cur = w;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+      }
+
+      const lineHeight = Math.ceil(fontSize * 1.45);
+      let actualWidth = 10;
+      for (const l of lines) {
+        actualWidth = Math.max(actualWidth, Math.ceil(ctx.measureText(l).width) + 16);
+      }
+      const w = Math.min(maxWidth + 16, actualWidth);
+      const h = Math.max(lineHeight, lines.length * lineHeight + 8);
+
+      c.width = Math.ceil(w * dpr);
+      c.height = Math.ceil(h * dpr);
+      ctx.scale(dpr, dpr);
+      ctx.font = fontSpec;
+      ctx.fillStyle = color;
+      ctx.textBaseline = 'top';
+      ctx.textAlign = align;
+
+      const xPos = align === 'center' ? w / 2 : (align === 'right' ? w - 8 : 4);
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, xPos, idx * lineHeight + 4);
+      });
+
+      return { dataUrl: c.toDataURL('image/png'), width: w, height: h };
+    }
+
+    // Generate a real 2-page bilingual sample PDF so users can test immediately
+    async function generateSampleBilingualPdfBytes() {
+      const { PDFDocument, rgb } = PDFLib;
+      const pdfDoc = await PDFDocument.create();
+      pdfDoc.setTitle('POTHGULA Sample Bilingual Document');
+      pdfDoc.setAuthor('POTHGULA PDF TOOLS');
+
+      const pagesContent = [
+        {
+          title: 'POTHGULA PDF TOOLS — නියැදි ලේඛනය (Sample Page 1)',
+          body: 'ආයුබෝවන්! මෙය සිංහල සහ English දෙකම සහිත නියැදි PDF ලේඛනයකි.\n\nWelcome to POTHGULA PDF TOOLS. You can test Edit PDF, Add Sinhala Text, Watermark, Page Numbers, Merge, Split, Rotate, and Extract Text using this document.'
+        },
+        {
+          title: 'Page 2 — සිංහල PDF සංස්කරණය (Bilingual Support)',
+          body: 'මෙම දෙවන පිටුව ඔබට පිටු වෙන් කිරීම (Split), පිටු මකා දැමීම (Delete), සහ පිටු පෙළගැස්වීම (Organize) පරීක්ෂා කිරීමට උපකාරී වේ.\n\nThis second page lets you test page splitting, reordering, rotation, cropping, and image conversion directly in your browser.'
+        }
+      ];
+
+      for (const p of pagesContent) {
+        const page = pdfDoc.addPage([595.28, 841.89]); // A4
+        // Header band
+        page.drawRectangle({ x: 0, y: 760, width: 595.28, height: 82, color: rgb(0.043, 0.122, 0.227) });
+        const titleImg = renderUnicodeTextToPng(p.title, { fontSize: 18, color: '#FFFFFF', bold: true, maxWidth: 510 });
+        const embeddedTitle = await pdfDoc.embedPng(titleImg.dataUrl);
+        page.drawImage(embeddedTitle, { x: 42, y: 785, width: titleImg.width, height: titleImg.height });
+
+        const bodyImg = renderUnicodeTextToPng(p.body, { fontSize: 14, color: '#0B1F3A', maxWidth: 510 });
+        const embeddedBody = await pdfDoc.embedPng(bodyImg.dataUrl);
+        page.drawImage(embeddedBody, { x: 42, y: 710 - bodyImg.height, width: bodyImg.width, height: bodyImg.height });
+
+        // Also embed invisible/searchable English text for Extract Text testing
+        page.drawText('POTHGULA PDF TOOLS - Bilingual Sample Document (English & Sinhala)', {
+          x: 42, y: 60, size: 10, color: rgb(0.4, 0.45, 0.55)
+        });
+      }
+
+      return await pdfDoc.save();
+    }
+
+    // =========================================================================
+    // 6. NAVIGATION & GLOBAL UI SYNC
+    // =========================================================================
+    function navigate(view, toolId = null) {
+      state.view = view;
+      if (toolId) state.activeToolId = toolId;
+      document.getElementById('mobile-menu').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    function openTool(toolId) {
+      const tool = TOOLS.find(x => x.id === toolId);
+      if (!tool) return;
+      if (state.disabledTools.has(tool.id)) {
+        showToast(state.lang === 'si' ? 'මෙම මෙවලම Admin විසින් අක්‍රීය කර ඇත.' : 'This tool is currently disabled in Admin settings.', 'warning');
+        return;
+      }
+      if (tool.editorTool) {
+        state.editor.activeTool = tool.editorTool;
+        navigate('editor');
+        return;
+      }
+      state.toolFiles = [];
+      state.organizePages = [];
+      state.extractedTextPages = [];
+      state.pdfToImgResults = [];
+      navigate('tool', toolId);
+    }
+
+    function updateStaticI18n() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key) el.textContent = t(key);
+      });
+      document.getElementById('lang-label').textContent = state.lang === 'en' ? 'සිංහල' : 'English';
+      const themeIcon = document.getElementById('theme-icon');
+      if (themeIcon) {
+        themeIcon.setAttribute('data-lucide', state.theme === 'dark' ? 'sun' : 'moon');
+      }
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const v = btn.getAttribute('data-nav');
+        if (v === state.view) {
+          btn.classList.add('bg-blue-50', 'text-royal-600', 'dark:bg-navy-800', 'dark:text-cyanbrand-400');
+        } else {
+          btn.classList.remove('bg-blue-50', 'text-royal-600', 'dark:bg-navy-800', 'dark:text-cyanbrand-400');
+        }
+      });
+    }
+
+    function refreshIcons() {
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 7. VIEW RENDERERS
+    // =========================================================================
+    function renderApp() {
+      updateStaticI18n();
+      const root = document.getElementById('app-root');
+      if (state.view === 'home') root.innerHTML = renderHomeView();
+      else if (state.view === 'tools') root.innerHTML = renderAllToolsView();
+      else if (state.view === 'tool') root.innerHTML = renderToolWorkspaceView();
+      else if (state.view === 'editor') root.innerHTML = renderEditorView();
+      else if (state.view === 'ai-studio') root.innerHTML = renderAiStudioView();
+      else if (state.view === 'pricing') root.innerHTML = renderPricingView();
+      else if (state.view === 'dashboard') root.innerHTML = renderDashboardView();
+      else if (state.view === 'admin') root.innerHTML = renderAdminView();
+      else if (state.view === 'about') root.innerHTML = renderAboutView();
+
+      attachViewListeners();
+      refreshIcons();
+    }
+
+    function renderToolCard(tool) {
+      const disabled = state.disabledTools.has(tool.id);
+      const badge = tool.live
+        ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">${t('badge_live')}</span>`
+        : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">${t('badge_backend')}</span>`;
+      return `
+        <button data-open-tool="${tool.id}" class="tool-card text-left p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 hover:border-royal-500 dark:hover:border-cyanbrand-500 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-3 ${disabled ? 'opacity-50' : ''}">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="w-11 h-11 rounded-xl flex items-center justify-center ${tool.color}">
+                <i data-lucide="${tool.icon}" class="w-5 h-5"></i>
+              </div>
+              ${badge}
+            </div>
+            <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-white mb-1">${escapeHtml(tool.name[state.lang])}</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(tool.desc[state.lang])}</p>
+          </div>
+          <div class="text-xs font-semibold text-royal-600 dark:text-cyanbrand-400 flex items-center gap-1 pt-1">
+            <span>${state.lang === 'si' ? 'විවෘත කරන්න' : 'Open Tool'}</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </div>
+        </button>
+      `;
+    }
+
+    function renderHomeView() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filteredTools = q
+        ? TOOLS.filter(x => x.name.en.toLowerCase().includes(q) || x.name.si.toLowerCase().includes(q) || x.desc.en.toLowerCase().includes(q))
+        : null;
+
+      const popularTools = TOOLS.filter(x => x.popular);
+      const organizeTools = TOOLS.filter(x => x.cat === 'organize').slice(0, 4);
+      const editTools = TOOLS.filter(x => x.cat === 'edit').slice(0, 4);
+      const convertTools = TOOLS.filter(x => x.cat === 'convert').slice(0, 4);
+
+      return `
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden bg-gradient-to-b from-white via-blue-50/50 to-slate-50 dark:from-navy-900 dark:via-navy-950 dark:to-navy-950 border-b border-slate-200 dark:border-slate-800">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-100/80 dark:bg-royal-600/20 text-royal-700 dark:text-cyanbrand-400 text-xs font-bold mb-5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>${t('hero_badge')}</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-navy-900 dark:text-white max-w-3xl mx-auto leading-tight">
+              ${t('hero_title')}
+            </h1>
+            <p class="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
+              ${t('hero_sub')}
+            </p>
+
+            <!-- Hero Upload & Drag Drop Box -->
+            <div id="hero-drop-zone" class="mt-8 max-w-2xl mx-auto p-6 sm:p-8 rounded-2xl border-2 border-dashed border-royal-500/40 dark:border-cyanbrand-500/40 bg-white dark:bg-navy-900/80 shadow-sm transition">
+              <input id="hero-file-input" type="file" accept=".pdf,application/pdf" class="hidden" />
+              <div class="flex flex-col items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-royal-600/10 dark:bg-cyanbrand-500/15 text-royal-600 dark:text-cyanbrand-400 flex items-center justify-center">
+                  <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                </div>
+                <p class="text-sm text-slate-600 dark:text-slate-300">${t('hero_drop')}</p>
+                <div class="flex flex-wrap items-center justify-center gap-3 mt-1">
+                  <button id="hero-upload-btn" class="px-5 py-2.5 rounded-xl bg-royal-600 hover:bg-royal-700 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2">
+                    <i data-lucide="file-up" class="w-4 h-4"></i>
+                    <span>${t('hero_upload')}</span>
+                  </button>
+                  <button id="hero-sample-btn" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-navy-800 dark:hover:bg-navy-700 text-navy-900 dark:text-white font-semibold text-sm transition flex items-center gap-2">
+                    <i data-lucide="wand-2" class="w-4 h-4 text-cyanbrand-500"></i>
+                    <span>${t('hero_sample')}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Search PDF Tools -->
+            <div class="mt-6 max-w-xl mx-auto relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+              <input id="home-search-input" type="text" value="${escapeHtml(state.searchQuery)}" placeholder="${t('search_placeholder')}" class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm shadow-sm focus:ring-2 focus:ring-royal-500 outline-none" />
+            </div>
+          </div>
+        </section>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-14">
+          ${filteredTools ? `
+            <section>
+              <div class="flex items-center justify-between mb-5">
+                <h2 class="text-xl font-bold">${state.lang === 'si' ? 'සෙවුම් ප්‍රතිඵල' : 'Search Results'} (${filteredTools.length})</h2>
+                <button id="clear-search-btn" class="text-xs font-semibold text-royal-600 hover:underline">${state.lang === 'si' ? 'ඉවත් කරන්න' : 'Clear search'}</button>
+              </div>
+              ${filteredTools.length
+                ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${filteredTools.map(renderToolCard).join('')}</div>`
+                : `<div class="p-10 text-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 text-slate-500 text-sm">No matching PDF tools found.</div>`
+              }
+            </section>
+          ` : `
+            <!-- Popular Tools -->
+            <section>
+              <div class="flex items-center justify-between mb-5">
+                <h2 class="text-2xl font-extrabold tracking-tight">${t('sec_popular')}</h2>
+                <button data-nav="tools" class="text-sm font-semibold text-royal-600 dark:text-cyanbrand-400 hover:underline flex items-center gap-1">
+                  <span>${t('nav_tools')} (${TOOLS.length})</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                ${popularTools.map(renderToolCard).join('')}
+              </div>
+            </section>
+
+            <!-- Organize PDF Section -->
+            <section>
+              <div class="flex items-center justify-between mb-5">
+                <h2 class="text-xl font-bold">${t('sec_organize')}</h2>
+                <button data-filter-cat="organize" class="text-xs font-semibold text-royal-600 dark:text-cyanbrand-400 hover:underline">${state.lang === 'si' ? 'සියල්ල බලන්න' : 'View all 8 tools →'}</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                ${organizeTools.map(renderToolCard).join('')}
+              </div>
+            </section>
+
+            <!-- Edit PDF Section -->
+            <section>
+              <div class="flex items-center justify-between mb-5">
+                <h2 class="text-xl font-bold">${t('sec_edit')}</h2>
+                <button data-filter-cat="edit" class="text-xs font-semibold text-royal-600 dark:text-cyanbrand-400 hover:underline">${state.lang === 'si' ? 'සියල්ල බලන්න' : 'View all 10 tools →'}</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                ${editTools.map(renderToolCard).join('')}
+              </div>
+            </section>
+
+            <!-- Convert PDF Section -->
+            <section>
+              <div class="flex items-center justify-between mb-5">
+                <h2 class="text-xl font-bold">${t('sec_convert')}</h2>
+                <button data-filter-cat="convert" class="text-xs font-semibold text-royal-600 dark:text-cyanbrand-400 hover:underline">${state.lang === 'si' ? 'සියල්ල බලන්න' : 'View all 11 tools →'}</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                ${convertTools.map(renderToolCard).join('')}
+              </div>
+            </section>
+
+            <!-- AI PDF Studio Banner -->
+            <section class="rounded-3xl bg-gradient-to-r from-navy-900 via-royal-700 to-cyanbrand-600 text-white p-8 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-lg">
+              <div class="max-w-2xl space-y-2.5">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyanbrand-400"></i>
+                  <span>${t('sec_ai')}</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold">
+                  ${state.lang === 'si' ? 'AI මගින් PDF සාරාංශ, සටහන්, MCQ සහ පරිවර්තන සාදන්න' : 'Summarize, Chat, Translate & Generate Study Notes with AI'}
+                </h2>
+                <p class="text-sm text-blue-100">
+                  ${state.lang === 'si'
+                    ? 'සිංහල සහ English PDF වලින් අකුරු උපුටා ගෙන AI Summarizer, Chat with PDF, Quiz, MCQ සහ Flashcards සඳහා සූදානම් කරන්න.'
+                    : 'Upload any PDF to extract and chunk text for AI Summarizer, Chat with PDF (RAG), Quiz/MCQ Generator, Flashcards, and Sinhala ↔ English Translation.'}
+                </p>
+              </div>
+              <button data-nav="ai-studio" class="px-6 py-3 rounded-xl bg-white text-navy-900 font-bold text-sm hover:bg-blue-50 transition shrink-0 flex items-center gap-2">
+                <span>${state.lang === 'si' ? 'AI මැදිරිය විවෘත කරන්න' : 'Launch AI Studio'}</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </section>
+
+            <!-- Why Choose POTHGULA -->
+            <section>
+              <h2 class="text-2xl font-extrabold text-center mb-8">${t('sec_why')}</h2>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="p-6 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800">
+                  <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-royal-600 flex items-center justify-center mb-4"><i data-lucide="languages" class="w-5 h-5"></i></div>
+                  <h3 class="font-bold mb-1.5">${state.lang === 'si' ? 'නිවැරදි සිංහල සහ English සහාය' : 'True Sinhala & English Support'}</h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${state.lang === 'si' ? 'Built-in Singlish typing සහ නිවැරදි Sinhala Unicode rendering මගින් කොම්බු, පිල්ලම් නොකැඩී PDF සංස්කරණය කළ හැක.' : 'Built-in Singlish phonetic typing and crisp Sinhala Unicode text rendering prevent broken Sinhala ligatures in exported PDFs.'}</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800">
+                  <div class="w-10 h-10 rounded-xl bg-cyan-50 dark:bg-cyan-950/60 text-cyanbrand-600 flex items-center justify-center mb-4"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+                  <h3 class="font-bold mb-1.5">${state.lang === 'si' ? 'ආරක්ෂිත සහ පෞද්ගලික' : 'Privacy-First Processing'}</h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${state.lang === 'si' ? 'සජීවී PDF මෙවලම් ඔබගේ browser එක තුළම ක්‍රියා කරන නිසා ඔබේ ලේඛන පිටතට යන්නේ නැත.' : 'Browser-based PDF tools process your files locally on your device. Server-side features clearly indicate backend requirements.'}</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center mb-4"><i data-lucide="zap" class="w-5 h-5"></i></div>
+                  <h3 class="font-bold mb-1.5">${state.lang === 'si' ? 'වේගවත් සහ සියල්ල එකම තැනකින්' : 'Fast, All-in-One Workspace'}</h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${state.lang === 'si' ? 'Merge, Split, Edit, Watermark, Page Numbers සහ Image Conversion සියල්ල එකම අතුරුමුහුණතකින්.' : 'Merge, split, organize, annotate, sign, watermark, number pages, and convert images without switching apps.'}</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- FAQ Section -->
+            <section class="max-w-3xl mx-auto">
+              <h2 class="text-2xl font-extrabold text-center mb-6">${t('sec_faq')}</h2>
+              <div class="space-y-3">
+                ${[
+                  {
+                    q: state.lang === 'si' ? 'සිංහල PDF අකුරු කැඩෙන්නේ නැතුව edit කරන්නේ කොහොමද?' : 'How does POTHGULA handle Sinhala text inside PDFs?',
+                    a: state.lang === 'si' ? 'POTHGULA PDF Editor තුළ Singlish හෝ Sinhala Unicode ටයිප් කළ විට, ඉහළ DPI canvas shaping මගින් අකුරු නිවැරදිව සකසා PDF එකට embed කරන නිසා කොම්බු හා පිල්ලම් කැඩෙන්නේ නැත.' : 'When you add Sinhala text in the PDF Editor, Watermark, Header/Footer, or TXT-to-PDF tools, POTHGULA uses high-DPI OpenType shaping with Noto Sans Sinhala so every ligature renders accurately in the exported PDF.'
+                  },
+                  {
+                    q: state.lang === 'si' ? 'දැනට සජීවීව වැඩ කරන මෙවලම් මොනවාද?' : 'Which tools work immediately right now?',
+                    a: state.lang === 'si' ? 'සියලුම Organize PDF මෙවලම් (Merge, Split, Extract, Delete, Organize, Rotate, Crop, Duplicate), සම්පූර්ණ PDF Editor (Text, Image, Signature, Highlight, Shapes, Draw, Watermark, Page Numbers, Header/Footer), JPG/PNG/TXT Conversions, Metadata, Resize, Compress සහ Extract Text 100% සජීවීව ක්‍රියා කරයි.' : 'All 8 Organize tools, all 10 Edit PDF tools, JPG/PNG/TXT conversions, Visual Redaction, Extract Text, Edit Metadata, Change Page Size, and PDF Optimization work 100% live in your browser. Server-only tools (LibreOffice Office conversions, Tesseract OCR, AI LLM calls, AES-256 encryption) clearly show their FastAPI backend setup status.'
+                  },
+                  {
+                    q: state.lang === 'si' ? 'Premium ගෙවීම් ලංකාවේ බැංකු කාඩ් වලින් කළ හැකිද?' : 'Does POTHGULA support Sri Lankan payments?',
+                    a: state.lang === 'si' ? 'ඔව්, Premium සැලසුම PayHere payment gateway හරහා server-side webhook verification සමඟ සම්බන්ධ කිරීමට සැලසුම් කර ඇත.' : 'Yes. The subscription architecture is designed for PayHere (Sri Lanka) with server-side webhook verification before activating premium quotas.'
+                  }
+                ].map((item, idx) => `
+                  <details class="group rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 p-4" ${idx === 0 ? 'open' : ''}>
+                    <summary class="font-semibold text-sm cursor-pointer flex items-center justify-between list-none">
+                      <span>${escapeHtml(item.q)}</span>
+                      <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition"></i>
+                    </summary>
+                    <p class="mt-2.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(item.a)}</p>
+                  </details>
+                `).join('')}
+              </div>
+            </section>
+          `}
+        </div>
+      `;
+    }
+
+    function renderAllToolsView() {
+      const cats = [
+        { id: 'all', label: state.lang === 'si' ? 'සියල්ල' : 'All Tools' },
+        { id: 'organize', label: t('sec_organize') },
+        { id: 'edit', label: t('sec_edit') },
+        { id: 'convert', label: t('sec_convert') },
+        { id: 'security', label: t('sec_security') },
+        { id: 'advanced', label: t('sec_advanced') },
+      ];
+      const q = state.searchQuery.trim().toLowerCase();
+      const list = TOOLS.filter(tool => {
+        const matchCat = state.toolsCategoryFilter === 'all' || tool.cat === state.toolsCategoryFilter;
+        const matchQ = !q || tool.name.en.toLowerCase().includes(q) || tool.name.si.toLowerCase().includes(q) || tool.desc.en.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      const liveCount = TOOLS.filter(x => x.live).length;
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6 animate-fade">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold">${t('nav_tools')}</h1>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                ${liveCount} ${state.lang === 'si' ? 'මෙවලම් browser එක තුළ සජීවීව ක්‍රියා කරයි' : 'tools run live in your browser'} • ${TOOLS.length - liveCount} ${state.lang === 'si' ? 'සඳහා FastAPI backend අවශ්‍යයි' : 'require FastAPI backend'}
+              </p>
+            </div>
+            <div class="relative w-full md:w-80">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="all-tools-search" type="text" value="${escapeHtml(state.searchQuery)}" placeholder="${t('search_placeholder')}" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm outline-none focus:ring-2 focus:ring-royal-500" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${cats.map(c => `
+              <button data-cat-tab="${c.id}" class="px-4 py-2 rounded-xl text-xs font-semibold transition ${state.toolsCategoryFilter === c.id ? 'bg-royal-600 text-white shadow-sm' : 'bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-navy-800'}">
+                ${escapeHtml(c.label)}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${list.map(renderToolCard).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. DEDICATED TOOL WORKSPACE VIEW
+    // =========================================================================
+    function renderToolWorkspaceView() {
+      const tool = TOOLS.find(x => x.id === state.activeToolId);
+      if (!tool) return renderAllToolsView();
+
+      if (!tool.live) {
+        return `
+          <div class="max-w-3xl mx-auto px-4 sm:px-6 py-12 animate-fade">
+            <button data-nav="tools" class="text-xs font-semibold text-royal-600 dark:text-cyanbrand-400 hover:underline flex items-center gap-1 mb-6">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> ${t('back_tools')}
+            </button>
+            <div class="p-8 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+              <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl flex items-center justify-center ${tool.color}">
+                  <i data-lucide="${tool.icon}" class="w-7 h-7"></i>
+                </div>
+                <div>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">${t('badge_backend')}</span>
+                  <h1 class="text-2xl font-extrabold mt-1">${escapeHtml(tool.name[state.lang])}</h1>
+                </div>
+              </div>
+              <p class="text-sm text-slate-600 dark:text-slate-300">${escapeHtml(tool.desc[state.lang])}</p>
+              <div class="p-5 rounded-2xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 space-y-3">
+                <h3 class="text-sm font-bold flex items-center gap-2">
+                  <i data-lucide="server" class="w-4 h-4 text-royal-600"></i>
+                  <span>${state.lang === 'si' ? 'Backend සැකසුම් අවශ්‍යතා (Honest Status)' : 'Backend Service Not Connected'}</span>
+                </h3>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  ${state.lang === 'si'
+                    ? 'මෙම පහසුකම සඳහා සැබෑ server-side processing අවශ්‍ය වන නිසා ව්‍යාජ ප්‍රතිඵල (fake results) පෙන්වනු නොලැබේ. FastAPI backend සේවාව සම්බන්ධ කළ පසු මෙය ස්වයංක්‍රීයව ක්‍රියාත්මක වේ.'
+                    : 'POTHGULA never fakes processing results. This tool requires the Python FastAPI + Celery worker backend to process files securely on the server.'}
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
+                  <div class="p-3 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800">
+                    <div class="text-slate-400 font-semibold uppercase text-[10px]">API Endpoint</div>
+                    <code class="font-mono text-royal-600 dark:text-cyanbrand-400 font-semibold">${escapeHtml(tool.endpoint)}</code>
+                  </div>
+                  <div class="p-3 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800">
+                    <div class="text-slate-400 font-semibold uppercase text-[10px]">Required Engine</div>
+                    <div class="font-semibold">${escapeHtml(tool.backendReq || 'FastAPI + PyMuPDF')}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <button data-nav="tools" class="px-5 py-2.5 rounded-xl bg-royal-600 hover:bg-royal-700 text-white text-sm font-semibold transition">${state.lang === 'si' ? 'සජීවී මෙවලම් බලන්න' : 'Explore Live Browser Tools'}</button>
+                <button data-open-tool="edit-pdf" class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-navy-800 transition">${state.lang === 'si' ? 'PDF Editor විවෘත කරන්න' : 'Open PDF Editor'}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Live tool UI
+      const acceptAttr = tool.id === 'jpg-to-pdf' ? 'image/jpeg,image/png' : (tool.id === 'txt-to-pdf' ? '.txt,text/plain' : '.pdf,application/pdf');
+      const multipleAttr = (tool.id === 'merge' || tool.id === 'jpg-to-pdf') ? 'multiple' : '';
+
+      return `
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6 animate-fade">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <button data-nav="tools" class="text-xs font-semibold text-royal-600 dark:text-cyanbrand-400 hover:underline flex items-center gap-1">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> ${t('back_tools')}
+            </button>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${t('badge_live')}
+            </span>
+          </div>
+
+          <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl flex items-center justify-center ${tool.color}">
+                <i data-lucide="${tool.icon}" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h1 class="text-xl sm:text-2xl font-extrabold">${escapeHtml(tool.name[state.lang])}</h1>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">${escapeHtml(tool.desc[state.lang])}</p>
+              </div>
+            </div>
+
+            ${tool.id !== 'txt-to-pdf' ? `
+              <!-- Upload Area -->
+              <div id="tool-drop-zone" class="p-6 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-royal-500 text-center transition">
+                <input id="tool-file-input" type="file" accept="${acceptAttr}" ${multipleAttr} class="hidden" />
+                <i data-lucide="upload-cloud" class="w-8 h-8 text-royal-600 dark:text-cyanbrand-400 mx-auto mb-2"></i>
+                <p class="text-sm font-medium mb-3">
+                  ${tool.id === 'jpg-to-pdf'
+                    ? (state.lang === 'si' ? 'JPG හෝ PNG පින්තූර තෝරන්න හෝ මෙතැනට අදින්න' : 'Select or drop JPG / PNG images here')
+                    : (state.lang === 'si' ? 'PDF ගොනු තෝරන්න හෝ මෙතැනට අදින්න' : 'Select or drop PDF file(s) here')}
+                </p>
+                <div class="flex flex-wrap justify-center gap-2.5">
+                  <button id="tool-select-btn" class="px-4 py-2 rounded-xl bg-royal-600 hover:bg-royal-700 text-white text-xs font-semibold transition">
+                    ${state.lang === 'si' ? 'ගොනු තෝරන්න' : 'Choose File(s)'}
+                  </button>
+                  ${tool.id !== 'jpg-to-pdf' ? `
+                    <button id="tool-sample-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-navy-800 text-xs font-semibold transition">
+                      ${state.lang === 'si' ? 'නියැදි PDF එකක් යොදන්න' : 'Load Sample Bilingual PDF'}
+                    </button>
+                  ` : ''}
+                </div>
+                <p class="text-[11px] text-slate-400 mt-2">Max file size: ${state.maxUploadMb} MB</p>
+              </div>
+
+              <!-- Uploaded Files List -->
+              ${state.toolFiles.length ? `
+                <div class="space-y-2">
+                  <div class="text-xs font-bold text-slate-500 uppercase">${state.lang === 'si' ? 'තෝරාගත් ගොනු' : 'Selected Files'} (${state.toolFiles.length})</div>
+                  ${state.toolFiles.map((f, idx) => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 text-xs">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <i data-lucide="file-text" class="w-4 h-4 text-royal-600 shrink-0"></i>
+                        <span class="font-semibold truncate">${escapeHtml(f.name)}</span>
+                        <span class="text-slate-400 shrink-0">(${formatBytes(f.size)}${f.pageCount ? ` • ${f.pageCount}p` : ''})</span>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        ${tool.id === 'merge' || tool.id === 'jpg-to-pdf' ? `
+                          <button data-move-up="${idx}" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-navy-800" title="Move Up"><i data-lucide="arrow-up" class="w-3.5 h-3.5"></i></button>
+                          <button data-move-down="${idx}" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-navy-800" title="Move Down"><i data-lucide="arrow-down" class="w-3.5 h-3.5"></i></button>
+                        ` : ''}
+                        <button data-remove-file="${idx}" class="p-1 rounded text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40" title="Remove"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            ` : ''}
+
+            <!-- Tool-Specific Options -->
+            <div id="tool-options-area" class="space-y-4">
+              ${renderToolSpecificOptions(tool)}
+            </div>
+
+            <!-- Progress Bar -->
+            <div id="tool-progress-wrap" class="hidden space-y-1.5">
+              <div class="flex justify-between text-xs font-semibold">
+                <span id="tool-progress-label">Processing...</span>
+                <span id="tool-progress-pct">0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-navy-800 overflow-hidden">
+                <div id="tool-progress-bar" class="h-full bg-gradient-to-r from-royal-600 to-cyanbrand-500 transition-all duration-200" style="width:0%"></div>
+              </div>
+            </div>
+
+            <!-- Action Button -->
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <button id="run-tool-btn" class="px-6 py-3 rounded-xl bg-gradient-to-r from-royal-600 to-cyanbrand-500 hover:opacity-95 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span>${tool.id === 'extract-text' ? (state.lang === 'si' ? 'අකුරු උපුටා ගන්න' : 'Extract Text Now') : t('process_btn')}</span>
+              </button>
+            </div>
+
+            <!-- Dynamic Result Area (for Extract Text / PDF to JPG/PNG) -->
+            ${renderToolResultArea(tool)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderToolSpecificOptions(tool) {
+      switch (tool.id) {
+        case 'split':
+        case 'extract-pages':
+        case 'delete-pages':
+        case 'duplicate-pages':
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 space-y-2">
+              <label class="block text-xs font-bold">
+                ${tool.id === 'delete-pages' ? 'Pages to Delete (e.g. 2 or 1,3)' : tool.id === 'duplicate-pages' ? 'Pages to Duplicate (e.g. 1,2)' : 'Page Range (e.g. 1-2 or 1,3)'}
+              </label>
+              <input id="opt-page-range" type="text" value="1" placeholder="1-2, 4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" />
+              <p class="text-[11px] text-slate-500">Use 1-based page numbers separated by commas or hyphens.</p>
+            </div>
+          `;
+        case 'rotate':
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold mb-1.5">Rotation Angle</label>
+                <select id="opt-rotate-angle" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm">
+                  <option value="90">90° Clockwise</option>
+                  <option value="180">180° Upside Down</option>
+                  <option value="270">270° (90° Counter-Clockwise)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1.5">Pages (leave blank for all)</label>
+                <input id="opt-rotate-pages" type="text" placeholder="All pages (or e.g. 1,2)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" />
+              </div>
+            </div>
+          `;
+        case 'crop':
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div><label class="block text-xs font-bold mb-1">Top (pt)</label><input id="opt-crop-top" type="number" value="20" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" /></div>
+              <div><label class="block text-xs font-bold mb-1">Bottom (pt)</label><input id="opt-crop-bottom" type="number" value="20" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" /></div>
+              <div><label class="block text-xs font-bold mb-1">Left (pt)</label><input id="opt-crop-left" type="number" value="20" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" /></div>
+              <div><label class="block text-xs font-bold mb-1">Right (pt)</label><input id="opt-crop-right" type="number" value="20" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" /></div>
+            </div>
+          `;
+        case 'organize-pages':
+          if (!state.organizePages.length) {
+            return `<div class="p-4 rounded-xl bg-slate-50 dark:bg-navy-950 text-xs text-slate-500">Upload a PDF above to visually reorder, rotate, duplicate, or delete its pages.</div>`;
+          }
+          return `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              ${state.organizePages.map((p, idx) => `
+                <div class="p-3 rounded-xl border ${p.deleted ? 'opacity-40 border-rose-300' : 'border-slate-200 dark:border-slate-700'} bg-slate-50 dark:bg-navy-950 flex flex-col items-center gap-2">
+                  <div class="text-xs font-bold">Page ${p.origIndex + 1} ${p.rotation ? `(${p.rotation}°)` : ''}</div>
+                  <div class="w-16 h-20 rounded-lg bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 flex items-center justify-center text-lg font-extrabold text-royal-600 transition-transform" style="transform: rotate(${p.rotation}deg)">${p.origIndex + 1}</div>
+                  <div class="flex items-center gap-1">
+                    <button data-org-left="${idx}" class="p-1 rounded bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700" title="Move Left"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
+                    <button data-org-rot="${idx}" class="p-1 rounded bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700" title="Rotate 90°"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i></button>
+                    <button data-org-dup="${idx}" class="p-1 rounded bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700" title="Duplicate"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                    <button data-org-del="${idx}" class="p-1 rounded bg-rose-50 text-rose-600 border border-rose-200" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    <button data-org-right="${idx}" class="p-1 rounded bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700" title="Move Right"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        case 'watermark':
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold">Watermark Text (English or සිංහල)</label>
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-royal-600 cursor-pointer">
+                  <input id="opt-wm-singlish" type="checkbox" class="rounded" /> Singlish → සිංහල
+                </label>
+              </div>
+              <input id="opt-wm-text" type="text" value="POTHGULA — රහසිගතයි" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" />
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div><label class="block text-xs font-bold mb-1">Font Size</label><input id="opt-wm-size" type="number" value="36" min="12" max="90" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" /></div>
+                <div><label class="block text-xs font-bold mb-1">Opacity (0.1 - 1)</label><input id="opt-wm-opacity" type="number" step="0.05" value="0.25" min="0.05" max="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" /></div>
+                <div><label class="block text-xs font-bold mb-1">Color</label><input id="opt-wm-color" type="color" value="#1D4ED8" class="w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 p-1" /></div>
+              </div>
+            </div>
+          `;
+        case 'page-numbers':
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">Position</label>
+                <select id="opt-pn-pos" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm">
+                  <option value="bottom-center">Bottom Center</option>
+                  <option value="bottom-right">Bottom Right</option>
+                  <option value="top-right">Top Right</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Format</label>
+                <select id="opt-pn-format" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm">
+                  <option value="num">1, 2, 3</option>
+                  <option value="en">Page 1 of N</option>
+                  <option value="si">පිටුව 1 / N</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Start From</label>
+                <input id="opt-pn-start" type="number" value="1" min="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" />
+              </div>
+            </div>
+          `;
+        case 'header-footer':
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block text-xs font-bold mb-1">Header Text (EN / සිංහල)</label><input id="opt-hf-header" type="text" value="POTHGULA PDF Document" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" /></div>
+                <div><label class="block text-xs font-bold mb-1">Footer Text (EN / සිංහල)</label><input id="opt-hf-footer" type="text" value="සකසන ලද්දේ POTHGULA PDF TOOLS මගිනි" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" /></div>
+              </div>
+            </div>
+          `;
+        case 'jpg-to-pdf':
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">Page Size</label>
+                <select id="opt-img-size" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm">
+                  <option value="a4">A4 (Standard)</option>
+                  <option value="fit">Fit to Image Size</option>
+                  <option value="letter">US Letter</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Margin (pt)</label>
+                <input id="opt-img-margin" type="number" value="24" min="0" max="80" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" />
+              </div>
+            </div>
+          `;
+        case 'txt-to-pdf':
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-xs font-bold">Document Title</label>
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-royal-600 cursor-pointer">
+                  <input id="opt-txt-singlish" type="checkbox" class="rounded" /> Singlish → සිංහල Typing
+                </label>
+              </div>
+              <input id="opt-txt-title" type="text" value="මගේ සටහන / My Document" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" />
+              <label class="block text-xs font-bold">Content (Sinhala Unicode or English)</label>
+              <textarea id="opt-txt-body" rows="7" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" placeholder="Type or paste Sinhala / English text here...">ආයුබෝවන්! POTHGULA PDF TOOLS හරහා ඔබට සිංහල සහ English සටහන් පහසුවෙන් PDF බවට පත් කළ හැක.
+
+You can write bilingual paragraphs here and export a clean A4 PDF instantly.</textarea>
+            </div>
+          `;
+        case 'edit-metadata':
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-bold mb-1">Title</label><input id="opt-meta-title" type="text" placeholder="Document Title" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" /></div>
+              <div><label class="block text-xs font-bold mb-1">Author</label><input id="opt-meta-author" type="text" placeholder="Author Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" /></div>
+              <div><label class="block text-xs font-bold mb-1">Subject</label><input id="opt-meta-subject" type="text" placeholder="Subject" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" /></div>
+              <div><label class="block text-xs font-bold mb-1">Keywords (comma separated)</label><input id="opt-meta-keywords" type="text" placeholder="pdf, sinhala, pothgula" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm" /></div>
+            </div>
+          `;
+        case 'change-page-size':
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800">
+              <label class="block text-xs font-bold mb-1.5">Target Page Size</label>
+              <select id="opt-resize-target" class="w-full sm:w-64 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-sm">
+                <option value="a4">A4 (210 × 297 mm)</option>
+                <option value="letter">US Letter (8.5 × 11 in)</option>
+                <option value="legal">Legal (8.5 × 14 in)</option>
+                <option value="a5">A5 (148 × 210 mm)</option>
+              </select>
+            </div>
+          `;
+        case 'compress':
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
+              Client-side optimizer enables PDF object stream compression and strips unused metadata. For aggressive image downsampling, connect the FastAPI Ghostscript/PyMuPDF worker.
+            </div>
+          `;
+        default:
+          return '';
+      }
+    }
+
+    function renderToolResultArea(tool) {
+      if (tool.id === 'extract-text' && state.extractedTextPages.length) {
+        const fullText = state.extractedTextPages.map((txt, i) => `--- Page ${i + 1} ---\n${txt}`).join('\n\n');
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">Extracted Text (${state.extractedTextPages.length} pages)</span>
+              <div class="flex gap-2">
+                <button id="copy-extracted-btn" class="px-3 py-1.5 rounded-lg bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">Copy All</button>
+                <button id="dl-extracted-btn" class="px-3 py-1.5 rounded-lg bg-royal-600 text-white text-xs font-semibold">Download .TXT</button>
+              </div>
+            </div>
+            <textarea readonly rows="8" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 text-xs font-mono">${escapeHtml(fullText)}</textarea>
+          </div>
+        `;
+      }
+      if ((tool.id === 'pdf-to-jpg' || tool.id === 'pdf-to-png') && state.pdfToImgResults.length) {
+        return `
+          <div class="space-y-3">
+            <div class="text-xs font-bold">Rendered Pages (${state.pdfToImgResults.length})</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${state.pdfToImgResults.map((img, i) => `
+                <div class="p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-navy-950 space-y-2">
+                  <img src="${img.dataUrl}" alt="Page ${i + 1}" class="w-full h-auto rounded-lg border border-slate-200 dark:border-slate-700" />
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold">Page ${i + 1}</span>
+                    <a href="${img.dataUrl}" download="pothgula-page-${i + 1}.${img.ext}" class="px-3 py-1 rounded-lg bg-royal-600 text-white font-semibold">Download .${img.ext.toUpperCase()}</a>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    // =========================================================================
+    // 9. INTERACTIVE PDF EDITOR WORKSPACE VIEW (Sinhala + English)
+    // =========================================================================
+    function renderEditorView() {
+      const ed = state.editor;
+      const tools = [
+        { id: 'text', icon: 'type', label: state.lang === 'si' ? 'අකුරු (සිංහල/EN)' : 'Add Text' },
+        { id: 'draw', icon: 'pencil', label: state.lang === 'si' ? 'අඳින්න' : 'Draw' },
+        { id: 'highlight', icon: 'highlighter', label: 'Highlight' },
+        { id: 'rect', icon: 'square', label: state.lang === 'si' ? 'කොටුව' : 'Shape' },
+        { id: 'redact', icon: 'eye-off', label: 'Redact' },
+        { id: 'signature', icon: 'pen-tool', label: state.lang === 'si' ? 'අත්සන' : 'Sign' },
+        { id: 'image', icon: 'image-plus', label: state.lang === 'si' ? 'පින්තූරය' : 'Image' },
+      ];
+
+      return `
+        <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-5 space-y-4 animate-fade">
+          <!-- Editor Top Bar -->
+          <div class="p-3 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="editor-file-input" type="file" accept=".pdf,application/pdf" class="hidden" />
+              <input id="editor-img-input" type="file" accept="image/png,image/jpeg" class="hidden" />
+              <button id="editor-open-btn" class="px-3.5 py-2 rounded-xl bg-royal-600 hover:bg-royal-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="folder-open" class="w-4 h-4"></i>
+                <span>${state.lang === 'si' ? 'PDF විවෘත කරන්න' : 'Open PDF'}</span>
+              </button>
+              <button id="editor-sample-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-navy-800 text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="wand-2" class="w-3.5 h-3.5 text-cyanbrand-500"></i>
+                <span>${state.lang === 'si' ? 'නියැදි PDF' : 'Sample PDF'}</span>
+              </button>
+              ${ed.fileName ? `<span class="text-xs font-semibold text-slate-500 truncate max-w-[180px]">${escapeHtml(ed.fileName)}</span>` : ''}
+            </div>
+
+            <!-- Editor Tool Buttons -->
+            <div class="flex flex-wrap items-center gap-1">
+              ${tools.map(tl => `
+                <button data-ed-tool="${tl.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${ed.activeTool === tl.id ? 'bg-royal-600 text-white shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-navy-800 text-slate-700 dark:text-slate-200'}">
+                  <i data-lucide="${tl.icon}" class="w-3.5 h-3.5"></i>
+                  <span class="hidden sm:inline">${tl.label}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Undo / Redo / Save -->
+            <div class="flex items-center gap-1.5">
+              <button id="ed-undo-btn" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-navy-800" title="Undo"><i data-lucide="undo-2" class="w-4 h-4"></i></button>
+              <button id="ed-redo-btn" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-navy-800" title="Redo"><i data-lucide="redo-2" class="w-4 h-4"></i></button>
+              <button id="ed-save-btn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:opacity-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>${state.lang === 'si' ? 'PDF බාගත කරන්න' : 'Save & Download PDF'}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Context Options Bar (Text / Singlish / Color / Size / Zoom) -->
+          <div class="p-3 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-3">
+              ${ed.activeTool === 'text' ? `
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="ed-text-input" type="text" placeholder="${ed.singlishEnabled ? 'Type Singlish (e.g. ayubowan) or Sinhala...' : 'Type English or Sinhala text...'}" class="w-56 sm:w-72 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-950 text-sm" />
+                  <button id="ed-singlish-toggle" class="px-2.5 py-1.5 rounded-lg font-bold border transition ${ed.singlishEnabled ? 'bg-cyanbrand-500/15 border-cyanbrand-500 text-cyanbrand-600 dark:text-cyanbrand-400' : 'border-slate-300 dark:border-slate-700 text-slate-500'}">
+                    Singlish → සිංහල: ${ed.singlishEnabled ? 'ON' : 'OFF'}
+                  </button>
+                  <span class="text-slate-500 hidden md:inline">${state.lang === 'si' ? 'පිටුව මත click කර text තබන්න' : 'Click anywhere on the page to place text'}</span>
+                </div>
+              ` : `
+                <span class="text-slate-500 font-medium">
+                  ${ed.activeTool === 'draw' ? 'Drag mouse or finger on the page to draw.' :
+                    ed.activeTool === 'highlight' ? 'Drag across text to highlight.' :
+                    ed.activeTool === 'rect' ? 'Drag on the page to draw a rectangle.' :
+                    ed.activeTool === 'redact' ? 'Drag over sensitive content to cover with black redaction.' :
+                    ed.activeTool === 'signature' ? 'Click "Sign" to create your signature, then click on the page.' :
+                    'Choose an image file, then click on the page to place it.'}
+                </span>
+              `}
+              <div class="flex items-center gap-2">
+                <label class="text-slate-500">Color:</label>
+                <input id="ed-color-picker" type="color" value="${ed.activeTool === 'text' ? ed.textColor : ed.strokeColor}" class="w-7 h-7 rounded cursor-pointer border-0" />
+                <label class="text-slate-500">Size:</label>
+                <input id="ed-size-input" type="number" value="${ed.activeTool === 'text' ? ed.fontSize : ed.strokeWidth}" min="2" max="72" class="w-16 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-950" />
+              </div>
+            </div>
+
+            <!-- Zoom & Page Navigation -->
+            <div class="flex items-center gap-2">
+              <button id="ed-zoom-out" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-navy-800"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
+              <span class="font-bold w-12 text-center">${Math.round(ed.scale * 100)}%</span>
+              <button id="ed-zoom-in" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-navy-800"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
+              <span class="text-slate-300 dark:text-slate-700">|</span>
+              <button id="ed-prev-page" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-navy-800"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
+              <span class="font-semibold">${ed.numPages ? `${ed.currentPage} / ${ed.numPages}` : '0 / 0'}</span>
+              <button id="ed-next-page" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-navy-800"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>
+
+          <!-- Editor Main Workspace -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[560px]">
+            <!-- Left Thumbnails & Page Controls -->
+            <div class="lg:col-span-3 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 p-3 flex flex-col gap-3 max-h-[680px] overflow-y-auto">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-500 uppercase px-1">
+                <span>Pages (${ed.pageOrder.length})</span>
+                <div class="flex gap-1">
+                  <button id="ed-rotate-page" class="p-1 rounded hover:bg-slate-100 dark:hover:bg-navy-800" title="Rotate Current Page"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i></button>
+                  <button id="ed-delete-page" class="p-1 rounded text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40" title="Delete Current Page"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+              ${ed.pageOrder.length ? ed.pageOrder.map((pg, idx) => `
+                <button data-ed-select-page="${idx + 1}" class="p-2.5 rounded-xl border text-left transition flex items-center justify-between ${ed.currentPage === idx + 1 ? 'border-royal-600 bg-blue-50/70 dark:bg-royal-600/20' : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-navy-800'}">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-9 rounded bg-white dark:bg-navy-950 border border-slate-300 dark:border-slate-700 flex items-center justify-center text-xs font-bold">${idx + 1}</span>
+                    <div>
+                      <div class="text-xs font-bold">Page ${idx + 1}</div>
+                      <div class="text-[10px] text-slate-500">Orig #${pg.origPage} • ${(ed.annotations[idx + 1] || []).length} edits</div>
+                    </div>
+                  </div>
+                  ${pg.rotation ? `<span class="text-[10px] font-bold text-royal-600">${pg.rotation}°</span>` : ''}
+                </button>
+              `).join('') : `
+                <div class="text-center py-12 text-xs text-slate-400">No PDF loaded yet.</div>
+              `}
+            </div>
+
+            <!-- Center Canvas Stage -->
+            <div class="lg:col-span-9 rounded-2xl border border-slate-200 dark:border-slate-800 canvas-stage p-4 sm:p-6 overflow-auto flex flex-col items-center justify-center min-h-[540px]">
+              ${ed.pdfDocJs ? `
+                <div class="relative inline-block shadow-xl rounded-lg overflow-hidden bg-white">
+                  <canvas id="ed-pdf-canvas" class="block"></canvas>
+                  <canvas id="ed-overlay-canvas" class="absolute inset-0 cursor-crosshair touch-none"></canvas>
+                </div>
+                <p class="mt-3 text-[11px] text-slate-500">
+                  Note: Interactive edits (Sinhala/English text, drawings, highlights, signatures, redaction boxes) are embedded cleanly onto your original PDF when you click Save & Download.
+                </p>
+              ` : `
+                <div class="text-center max-w-md space-y-4 py-12">
+                  <div class="w-16 h-16 rounded-2xl bg-royal-600/10 text-royal-600 dark:text-cyanbrand-400 flex items-center justify-center mx-auto">
+                    <i data-lucide="file-edit" class="w-8 h-8"></i>
+                  </div>
+                  <h2 class="text-xl font-extrabold">${state.lang === 'si' ? 'PDF සංස්කරණය ආරම්භ කරන්න' : 'Start Editing Your PDF'}</h2>
+                  <p class="text-xs text-slate-500">${state.lang === 'si' ? 'ඔබගේ PDF ගොනුවක් විවෘත කරන්න, නැතහොත් සිංහල/English නියැදි PDF එකකින් පරීක්ෂා කර බලන්න.' : 'Open any PDF from your device or load our bilingual sample PDF to test Sinhala & English editing right away.'}</p>
+                  <div class="flex flex-wrap justify-center gap-3">
+                    <button id="editor-empty-open" class="px-5 py-2.5 rounded-xl bg-royal-600 hover:bg-royal-700 text-white text-sm font-semibold">Open PDF File</button>
+                    <button id="editor-empty-sample" class="px-5 py-2.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold">Load Sample Bilingual PDF</button>
+                  </div>
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. AI PDF STUDIO VIEW (Real PDF Text Extraction + Chunking + Honest API Status)
+    // =========================================================================
+    function renderAiStudioView() {
+      const ai = state.ai;
+      const selected = AI_TOOLS.find(x => x.id === ai.activeTool) || AI_TOOLS[0];
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6 animate-fade">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-xs font-bold text-cyanbrand-600 dark:text-cyanbrand-400 mb-1">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> POTHGULA AI PDF STUDIO
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold">${state.lang === 'si' ? 'AI ලේඛන සහායක (සිංහල & English)' : 'AI Document Assistant (Sinhala & English)'}</h1>
+            </div>
+            <div class="flex gap-2">
+              <input id="ai-file-input" type="file" accept=".pdf,application/pdf" class="hidden" />
+              <button id="ai-upload-btn" class="px-4 py-2.5 rounded-xl bg-royal-600 hover:bg-royal-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-4 h-4"></i> Upload PDF for AI
+              </button>
+              <button id="ai-sample-btn" class="px-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                Load Sample PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- AI Tools List -->
+            <div class="lg:col-span-4 space-y-2">
+              ${AI_TOOLS.map(item => `
+                <button data-ai-tool="${item.id}" class="w-full p-3.5 rounded-xl border text-left transition flex items-center justify-between ${ai.activeTool === item.id ? 'bg-royal-600 text-white border-royal-600 shadow-sm' : 'bg-white dark:bg-navy-900 border-slate-200 dark:border-slate-800 hover:border-royal-400'}">
+                  <div class="flex items-center gap-2.5">
+                    <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                    <span class="text-xs font-bold">${escapeHtml(item.name[state.lang])}</span>
+                  </div>
+                  <i data-lucide="chevron-right" class="w-4 h-4 opacity-60"></i>
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- AI Workspace Panel -->
+            <div class="lg:col-span-8 p-6 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <h2 class="text-lg font-extrabold flex items-center gap-2">
+                  <i data-lucide="${selected.icon}" class="w-5 h-5 text-royal-600"></i>
+                  <span>${escapeHtml(selected.name[state.lang])}</span>
+                </h2>
+                <code class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-navy-950 font-mono text-royal-600 dark:text-cyanbrand-400">${selected.endpoint}</code>
+              </div>
+
+              <!-- Document Extraction Status -->
+              ${ai.fileName ? `
+                <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-2">
+                  <div class="flex items-center justify-between text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                    <span>Loaded: ${escapeHtml(ai.fileName)} (${ai.pageCount} pages)</span>
+                    <span>${ai.chunks.length} RAG chunks ready</span>
+                  </div>
+                  <div class="text-xs text-slate-600 dark:text-slate-300 max-h-28 overflow-y-auto bg-white/80 dark:bg-navy-900/80 p-2.5 rounded-xl font-mono">
+                    ${escapeHtml(ai.extractedText.slice(0, 600) || '(No selectable text layer found — scanned PDFs require Tesseract OCR backend)')}
+                  </div>
+                </div>
+              ` : `
+                <div class="p-6 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">
+                  Upload a PDF above to run real client-side text extraction and RAG chunking before sending to your AI backend.
+                </div>
+              `}
+
+              <!-- Prompt Input -->
+              <div class="space-y-2">
+                <label class="block text-xs font-bold">${state.lang === 'si' ? 'ඔබේ ප්‍රශ්නය හෝ විධානය (සිංහල / English)' : 'Prompt / Question (Sinhala or English)'}</label>
+                <div class="flex gap-2">
+                  <input id="ai-prompt-input" type="text" placeholder="${state.lang === 'si' ? 'උදා: මෙම PDF එක සිංහලෙන් සාරාංශ කරන්න...' : 'e.g., Summarize key points in Sinhala and English...'}" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-950 text-sm outline-none focus:ring-2 focus:ring-royal-500" />
+                  <button id="ai-run-btn" class="px-5 py-2.5 rounded-xl bg-royal-600 hover:bg-royal-700 text-white text-xs font-bold transition">Run AI</button>
+                </div>
+              </div>
+
+              <!-- Honest API Configuration Notice -->
+              <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 space-y-1.5">
+                <div class="font-bold flex items-center gap-1.5">
+                  <i data-lucide="key-round" class="w-4 h-4"></i>
+                  <span>AI Provider Configuration Required</span>
+                </div>
+                <p>To protect API keys, LLM inference and embeddings run exclusively on the FastAPI backend (<code class="font-mono">AI_PROVIDER_API_KEY</code>). Text extraction and chunking above run live in your browser, while live AI generation activates once connected to your backend server.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. PRICING, DASHBOARD, ADMIN & ABOUT VIEWS
+    // =========================================================================
+    function renderPricingView() {
+      const annual = state.billingCycle === 'annual';
+      const lkrPrice = annual ? '1,190' : '1,490';
+      const usdPrice = annual ? '3.99' : '4.99';
+
+      return `
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-8 animate-fade">
+          <div class="text-center space-y-3">
+            <h1 class="text-3xl font-extrabold">${t('sec_pricing')}</h1>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Free forever for core tools. Upgrade via PayHere (Sri Lanka) or card when your backend is live.</p>
+            <div class="inline-flex p-1 rounded-xl bg-slate-200 dark:bg-navy-800 text-xs font-bold">
+              <button data-billing="monthly" class="px-4 py-1.5 rounded-lg transition ${!annual ? 'bg-white dark:bg-navy-900 shadow-sm text-royal-600' : 'text-slate-600 dark:text-slate-300'}">Monthly</button>
+              <button data-billing="annual" class="px-4 py-1.5 rounded-lg transition ${annual ? 'bg-white dark:bg-navy-900 shadow-sm text-royal-600' : 'text-slate-600 dark:text-slate-300'}">Annual (Save 20%)</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="p-8 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 space-y-5">
+              <div>
+                <h3 class="text-lg font-bold">Free Plan</h3>
+                <div class="mt-2 text-3xl font-extrabold">LKR 0 <span class="text-xs font-normal text-slate-500">/ month</span></div>
+              </div>
+              <ul class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> All browser PDF tools (Merge, Split, Edit, Rotate)</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Sinhala & English PDF text editing</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Up to ${state.maxUploadMb} MB file size limit</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> 5 AI Studio credits / day (with backend)</li>
+              </ul>
+              <button data-nav="tools" class="w-full py-3 rounded-xl border border-slate-300 dark:border-slate-700 font-bold text-sm hover:bg-slate-50 dark:hover:bg-navy-800 transition">Start Using Free</button>
+            </div>
+
+            <div class="p-8 rounded-3xl bg-gradient-to-b from-navy-900 to-navy-950 text-white border-2 border-cyanbrand-500 shadow-xl space-y-5 relative">
+              <span class="absolute top-5 right-5 px-3 py-1 rounded-full bg-cyanbrand-500 text-navy-950 text-[10px] font-extrabold uppercase">Most Popular</span>
+              <div>
+                <h3 class="text-lg font-bold">POTHGULA Premium</h3>
+                <div class="mt-2 text-3xl font-extrabold">LKR ${lkrPrice} <span class="text-xs font-normal text-slate-400">/ mo (~USD ${usdPrice})</span></div>
+              </div>
+              <ul class="space-y-2.5 text-sm text-slate-200">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-cyanbrand-400"></i> Unlimited PDF processing & batch jobs</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-cyanbrand-400"></i> Sinhala + English Tesseract OCR & Office Conversions</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-cyanbrand-400"></i> 500 AI PDF Studio credits / month</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-cyanbrand-400"></i> Priority Celery workers & zero ads</li>
+              </ul>
+              <button id="payhere-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-royal-600 to-cyanbrand-500 font-bold text-sm hover:opacity-95 transition">Subscribe with PayHere</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboardView() {
+      return `
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6 animate-fade">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold">${t('nav_dashboard')}</h1>
+              <p class="text-xs text-slate-500">${escapeHtml(state.user.email)} • ${escapeHtml(state.user.plan)}</p>
+            </div>
+            ${state.history.length ? `<button id="clear-history-btn" class="px-4 py-2 rounded-xl border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50">Clear Session History</button>` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs text-slate-500 font-semibold">Processed This Session</div>
+              <div class="text-3xl font-extrabold text-royal-600 mt-1">${state.history.length}</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs text-slate-500 font-semibold">Active Plan</div>
+              <div class="text-xl font-extrabold mt-1">${escapeHtml(state.user.plan)}</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs text-slate-500 font-semibold">Max File Size Limit</div>
+              <div class="text-3xl font-extrabold text-cyanbrand-600 mt-1">${state.maxUploadMb} MB</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 font-bold text-sm">Recent Processing History</div>
+            ${state.history.length ? `
+              <div class="divide-y divide-slate-200 dark:divide-slate-800">
+                ${state.history.map(h => `
+                  <div class="p-4 flex items-center justify-between text-xs">
+                    <div>
+                      <div class="font-bold">${escapeHtml(h.file)}</div>
+                      <div class="text-slate-500">${escapeHtml(h.tool)} • ${h.size}</div>
+                    </div>
+                    <span class="text-slate-400 font-medium">${h.time}</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="p-10 text-center text-xs text-slate-500">No files processed in this session yet. Try any live PDF tool to see activity here.</div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminView() {
+      const liveCount = TOOLS.filter(x => x.live).length;
+      return `
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6 animate-fade">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-extrabold">Admin Control Panel</h1>
+              <p class="text-xs text-slate-500">Manage active PDF tools, upload limits, and inspect client vs. backend service status.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-blue-100 text-royal-700 dark:bg-royal-600/20 dark:text-cyanbrand-400 text-xs font-bold">RBAC Local Preview</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs text-slate-500">Total Tools</div>
+              <div class="text-2xl font-extrabold mt-1">${TOOLS.length}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs text-slate-500">Live Client Tools</div>
+              <div class="text-2xl font-extrabold text-emerald-600 mt-1">${liveCount}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs text-slate-500">Disabled Tools</div>
+              <div class="text-2xl font-extrabold text-rose-600 mt-1">${state.disabledTools.size}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs text-slate-500">Session Jobs</div>
+              <div class="text-2xl font-extrabold text-royal-600 mt-1">${state.history.length}</div>
+            </div>
+          </div>
+
+          <!-- Upload Limit Config -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-bold">Configurable Max Upload Size (MB)</div>
+              <div class="text-xs text-slate-500">Enforced across all browser tool upload inputs.</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="admin-max-mb" type="number" value="${state.maxUploadMb}" min="1" max="200" class="w-24 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-950 text-sm font-bold" />
+              <button id="admin-save-mb" class="px-4 py-2 rounded-xl bg-royal-600 text-white text-xs font-bold">Update</button>
+            </div>
+          </div>
+
+          <!-- Tool Toggle Matrix -->
+          <div class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 font-bold text-sm">Enable / Disable PDF Tools</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 p-4">
+              ${TOOLS.map(tl => {
+                const enabled = !state.disabledTools.has(tl.id);
+                return `
+                  <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs cursor-pointer hover:bg-slate-50 dark:hover:bg-navy-800">
+                    <div>
+                      <div class="font-bold">${escapeHtml(tl.name.en)}</div>
+                      <div class="text-[10px] text-slate-400">${tl.live ? 'Browser Live' : 'Backend Req'}</div>
+                    </div>
+                    <input type="checkbox" data-admin-toggle="${tl.id}" ${enabled ? 'checked' : ''} class="w-4 h-4 accent-royal-600" />
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAboutView() {
+      return `
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8 animate-fade">
+          <div class="p-8 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h1 class="text-3xl font-extrabold">About POTHGULA PDF TOOLS</h1>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              POTHGULA PDF TOOLS is built to make PDF editing, organization, conversion, OCR, and AI study workflows effortless for Sri Lankan students, teachers, and professionals — with first-class support for both Sinhala (සිංහල) and English documents.
+            </p>
+          </div>
+          <form id="contact-form" class="p-8 rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h2 class="text-xl font-bold">Contact & Feedback</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <input id="contact-name" type="text" required placeholder="Your Name" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-950 text-sm" />
+              <input id="contact-email" type="email" required placeholder="Your Email" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-950 text-sm" />
+            </div>
+            <textarea id="contact-msg" rows="4" required placeholder="Tell us what PDF feature or Sinhala font support you need..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-navy-950 text-sm"></textarea>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-royal-600 hover:bg-royal-700 text-white text-sm font-bold">Send Message</button>
+          </form>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. REAL PDF PROCESSING ENGINE (CLIENT-SIDE PDF-LIB + PDF.JS)
+    // =========================================================================
+    function parsePageRange(str, maxPages) {
+      const indices = new Set();
+      const parts = String(str || '').split(',');
+      for (const part of parts) {
+        const p = part.trim();
+        if (!p) continue;
+        if (p.includes('-')) {
+          const [a, b] = p.split('-').map(n => parseInt(n.trim(), 10));
+          if (!isNaN(a) && !isNaN(b)) {
+            for (let i = Math.max(1, a); i <= Math.min(maxPages, b); i++) indices.add(i - 1);
+          }
+        } else {
+          const n = parseInt(p, 10);
+          if (!isNaN(n) && n >= 1 && n <= maxPages) indices.add(n - 1);
+        }
+      }
+      return Array.from(indices).sort((a, b) => a - b);
+    }
+
+    function setToolProgress(pct, label) {
+      const wrap = document.getElementById('tool-progress-wrap');
+      const bar = document.getElementById('tool-progress-bar');
+      const pctEl = document.getElementById('tool-progress-pct');
+      const lblEl = document.getElementById('tool-progress-label');
+      if (!wrap) return;
+      wrap.classList.remove('hidden');
+      bar.style.width = `${pct}%`;
+      pctEl.textContent = `${pct}%`;
+      if (label) lblEl.textContent = label;
+    }
+
+    async function handleToolFileUpload(files, tool) {
+      const maxBytes = state.maxUploadMb * 1024 * 1024;
+      for (const file of files) {
+        if (file.size > maxBytes) {
+          showToast(`File "${file.name}" exceeds ${state.maxUploadMb} MB limit.`, 'error');
+          continue;
+        }
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        let pageCount = null;
+        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+          try {
+            const doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+            pageCount = doc.getPageCount();
+            if (tool.id === 'edit-metadata') {
+              setTimeout(() => {
+                const tEl = document.getElementById('opt-meta-title');
+                const aEl = document.getElementById('opt-meta-author');
+                const sEl = document.getElementById('opt-meta-subject');
+                const kEl = document.getElementById('opt-meta-keywords');
+                if (tEl) tEl.value = doc.getTitle() || '';
+                if (aEl) aEl.value = doc.getAuthor() || '';
+                if (sEl) sEl.value = doc.getSubject() || '';
+                if (kEl) kEl.value = doc.getKeywords() || '';
+              }, 50);
+            }
+          } catch (e) {
+            showToast(`Could not read "${file.name}" as a valid PDF.`, 'error');
+            continue;
+          }
+        }
+        if (tool.id === 'merge' || tool.id === 'jpg-to-pdf') {
+          state.toolFiles.push({ name: file.name, size: file.size, type: file.type, bytes, pageCount });
+        } else {
+          state.toolFiles = [{ name: file.name, size: file.size, type: file.type, bytes, pageCount }];
+          if (tool.id === 'organize-pages' && pageCount) {
+            state.organizePages = Array.from({ length: pageCount }, (_, i) => ({ origIndex: i, rotation: 0, deleted: false }));
+          }
+        }
+      }
+      renderApp();
+    }
+
+    async function runActiveTool() {
+      const tool = TOOLS.find(x => x.id === state.activeToolId);
+      if (!tool) return;
+
+      if (tool.id !== 'txt-to-pdf' && !state.toolFiles.length) {
+        showToast(state.lang === 'si' ? 'කරුණාකර පළමුව ගොනුවක් තෝරන්න.' : 'Please upload a file (or load the sample PDF) first.', 'warning');
+        return;
+      }
+
+      try {
+        setToolProgress(20, 'Loading document...');
+        const { PDFDocument, degrees, PageSizes } = PDFLib;
+
+        if (tool.id === 'merge') {
+          if (state.toolFiles.length < 2) {
+            showToast('Please select at least 2 PDF files to merge.', 'warning');
+            return;
+          }
+          const merged = await PDFDocument.create();
+          for (let i = 0; i < state.toolFiles.length; i++) {
+            setToolProgress(20 + Math.round(((i + 1) / state.toolFiles.length) * 65), `Merging file ${i + 1}...`);
+            const src = await PDFDocument.load(state.toolFiles[i].bytes);
+            const copied = await merged.copyPages(src, src.getPageIndices());
+            copied.forEach(p => merged.addPage(p));
+          }
+          const out = await merged.save();
+          setToolProgress(100, 'Complete!');
+          downloadBytes(out, 'pothgula-merged.pdf');
+          recordHistory('Merge PDF', 'pothgula-merged.pdf', out.length);
+          showToast('PDFs merged successfully!', 'success');
+          return;
+        }
+
+        if (tool.id === 'split' || tool.id === 'extract-pages') {
+          const src = await PDFDocument.load(state.toolFiles[0].bytes);
+          const rangeStr = document.getElementById('opt-page-range')?.value || '1';
+          const indices = parsePageRange(rangeStr, src.getPageCount());
+          if (!indices.length) { showToast('Invalid page range.', 'error'); return; }
+          const outDoc = await PDFDocument.create();
+          const copied = await outDoc.copyPages(src, indices);
+          copied.forEach(p => outDoc.addPage(p));
+          const out = await outDoc.save();
+          setToolProgress(100, 'Complete!');
+          downloadBytes(out, `pothgula-${tool.id}.pdf`);
+          recordHistory(tool.name.en, `pothgula-${tool.id}.pdf`, out.length);
+          showToast(`Extracted ${indices.length} page(s)!`, 'success');
+          return;
+        }
+
+        if (tool.id === 'delete-pages') {
+          const src = await PDFDocument.load(state.toolFiles[0].bytes);
+          const delIdx = new Set(parsePageRange(document.getElementById('opt-page-range')?.value, src.getPageCount()));
+          const keep = src.getPageIndices().filter(i => !delIdx.has(i));
+          if (!keep.length) { showToast('Cannot delete all pages.', 'error'); return; }
+          const outDoc = await PDFDocument.create();
+          const copied = await outDoc.copyPages(src, keep);
+          copied.forEach(p => outDoc.addPage(p));
+          const out = await outDoc.save();
+          setToolProgress(100, 'Complete!');
+          downloadBytes(out, 'pothgula-deleted-pages.pdf');
+          recordHistory('Delete Pages', 'pothgula-deleted-pages.pdf', out.length);
+          showToast('Pages deleted successfully!', 'success');
+          return;
+        }
+
+        if (tool.id === 'duplicate-pages') {
+          const src = await PDFDocument.load(state.toolFiles[0].bytes);
+          const dupSet = new Set(parsePageRange(document.getElementById('opt-page-range')?.value, src.getPageCount()));
+          const outDoc = await PDFDocument.create();
+          for (let i = 0; i < src.getPageCount(); i++) {
+            const [p1] = await outDoc.copyPages(src, [i]);
+            outDoc.addPage(p1);
+            if (dupSet.has(i)) {
+              const [p2] = await outDoc.copyPages(src, [i]);
+              outDoc.addPage(p2);
+            }
+          }
+          const out = await outDoc.save();
+          setToolProgress(100, 'Complete!');
+          downloadBytes(out, 'pothgula-duplicated.pdf');
+          recordHistory('Duplicate Pages', 'pothgula-duplicated.pdf', out.length);
+          showToast('Selected pages duplicated!', 'success');
+          return;
+        }
+
+        if (tool.id === 'organize-pages') {
+          const activePages = state.organizePages.filter(p => !p.deleted);
+          if (!activePages.length) { showToast('At least one page must remain.', 'error'); return; }
+          const src = await PDFDocument.load(state.toolFiles[0].bytes);
+          const outDoc = await PDFDocument.create();
+          for (const item of activePages) {
+            const [p] = await outDoc.copyPages(src, [item.origIndex]);
+            if (item.rotation) p.setRotation(degrees((p.getRotation().angle + item.rotation) % 360));
+            outDoc.addPage(p);
+          }
+          const out = await outDoc.save();
+          setToolProgress(100, 'Complete!');
+          downloadBytes(out, 'pothgula-organized.pdf');
+          recordHistory('Organize Pages', 'pothgula-organized.pdf', out.length);
+          showToast('Organized PDF downloaded!', 'success');
+          return;
+        }
+
+        if (tool.id === 'rotate') {
+          const doc = await PDFDocument.load(state.toolFiles[0].bytes);
+          const angle = parseInt(document.getElementById('opt-rotate-angle')?.value || '90', 10);
+          const rangeStr = (document.getElementById('opt-rotate-pages')?.value || '').trim();
+          const targets = rangeStr ? parsePageRange(rangeStr, doc.getPageCount()) : doc.getPageIndices();
+          targets.forEach(idx => {
+            const p = doc.getPage(idx);
+            p.setRotation(degrees((p.getRotation().angle + angle) % 360));
+          });
+          const out = await doc.save();
+          setToolProgress(100, 'Complete!');
+          downloadBytes(out, 'pothgula-rotated.pdf');
+          recordHistory('Rotate PDF', 'pothgula-rotated.pdf', out.length);
+          showToast('PDF rotated successfully!', 'success');
+          return;
+        }
+
+        if (tool.id === 'crop') {
+          const doc = await PDFDocument.load(state.toolFiles[0].bytes);
+          const top = parseFloat(document.getElementById('opt-crop-top')?.value || '0');
+          const bottom = parseFloat(document.getElementById('opt-crop-bottom')?.value || '0');
+          const left = parseFloat(document.getElementById('opt-crop-left')?.value || '0');
+          const right = parseFloat(document.getElementById('opt-crop-right')?.value || '0');
+          doc.getPages().forEach(p => {
+            const { width, height } = p.getSize();
+            const nw = Math.max(50, width - left - right);
+            const nh = Math.max(50, height - top - bottom);
+            p.setCropBox(left, bottom, nw, nh);
+          });
+          const out = await doc.save();
+          setToolProgress(100, 'Complete!');
+          downloadBytes(out, 'pothgula-cropped.pdf');
+          recordHistory('Crop PDF', 'pothgula-cropped.pdf', out.length);
+          showToast('PDF cropped successfully!', 'success');
+          return;
+        }
+
+        if (tool.id === 'watermark') {
+          const doc = await PDFDocument.load(state.toolFiles[0].bytes);
+          const wmText = document.getElementById('opt-wm-text')?.value || 'POTHGULA';
+          const wmSize = parseInt(document.getElementById('opt-wm-size')?.value || '36', 10);
+          const wmOpacity = parseFloat(document.getElementById('opt-wm-opacity')?.value || '0.25');
+          const wmColor = document.getElementById('opt-wm-color')?.value || '#1D4ED8';
+          const png = renderUnicodeTextToPng(wmText, { fontSize: wmSize, color: wmColor, bold: true, maxWidth: 650, align: 'center' });
+          const embedded = await doc.embedPng(png.dataUrl);
+          doc.getPages().forEach(p => {
+            const { width, height } = p.getSize();
+            p.drawImage(embedded, {
+              x: (width - png.width) / 2,
+              y: (height - png.height) / 2,
+              width: png.width,
+              height: png.height,
+              opacity: wmOpacity,
+              rotate: degrees(32),
+            });
+          });
+          const out = await doc.save();
+          setToolProgress(100, 'Complete!');
+          downloadBytes(out, 'pothgula-watermarked.pdf');
+          recordHistory('Add Watermark', 'pothgula-watermarked.pdf', out.length);
+          showToast('Watermark added to all pages!', 'success');
+          return;
+        }
+
+        if (tool.id === 'page-numbers') {
+          const doc = await PDFDocument.load(state.toolFiles[0].bytes);
+          const pos = document.getElementById('opt-pn-pos')?.value || 'bottom-center';
+          const fmt = document.getElementById('opt-pn-format')?.value || 'en';
+          const startNum = parseInt(document.getElementById('opt-pn-start')?.value || '1', 10);
+          const total = doc.getPageCount();
+          for (let i = 0; i < total; i++) {
+            const p = doc.getPage(i);
+            const { width, height } = p.getSize();
+            const n = startNum + i;
+            const label = fmt === 'si' ? `පිටුව ${n} / ${total + startNum - 1}` : fmt === 'en' ? `Page ${n} of ${total + startNum - 1}` : `${n}`;
+            const png = renderUnicodeTextToPng(label, { fontSize: 12, color: '#334155', bold: true, maxWidth: 200 });
+            const emb = await doc.embedPng(png.dataUrl);
+            const x = pos === 'bottom-center' ? (width - png.width) / 2 : width - png.width - 36;
+            const y = pos === 'top-right' ? height - png.height - 20 : 20;
+            p.drawImage(emb, { x, y, width: png.width, height: png.height });
+          }
+          const out = await doc.save();
+          setToolProgress(100, 'Complete!');
+          downloadBytes(out, 'pothgula-numbered.pdf');
+          recordHistory('Add Page Numbers', 'pothgula-numbered.pdf', out.length);
+          showToast('Page numbers added!', 'success');
+          return;
+        }
+
+        if (tool.id === 'header-footer') {
+          const doc = await PDFDocument.load(state.toolFiles[0].bytes);
+          const hdr = (document.getElementById('opt-hf-header')?.value || '').trim();
+          const ftr = (document.getElementById('opt-hf-footer')?.value || '').trim();
+          const hdrImg = hdr ? renderUnicodeTextToPng(hdr, { fontSize: 11, color: '#334155', maxWidth: 500, align: 'center' }) : null;
+          const ftrImg = ftr ? renderUnicodeTextToPng(ftr, { fontSize: 11, color: '#475569', maxWidth: 500, align: 'center' }) : null;
+          const embHdr = hdrImg ? await doc.embedPng(hdrImg.dataUrl) : null;
+          const embFtr = ftrImg ? await doc.embedPng(ftrImg.dataUrl) : null;
+          doc.getPages().forEach(p => {
+            const { width, height } = p.getSize();
+            if (embHdr) p.drawImage(embHdr, { x: (width - hdrImg.width) / 2, y: height - hdrImg.height - 18, width: hdrImg.width, height: hdrImg.height });
+            if (embFtr) p.drawImage(embFtr, { x: (width - ftrImg.width) / 2, y: 18, width: ftrImg.width, height: ftrImg.height });
+          });
+          const out = await doc.save();
+          setToolProgress(100, 'Complete!');
+          downloadBytes(out, 'pothgula-header-footer.pdf');
+          recordHistory('Header & Footer', 'pothgula-header-footer.pdf', out.length);
+          showToast('Header & Footer applied!', 'success');
+          return;
+        }
+
+        if (tool.id === 'jpg-to-pdf') {
+          const doc = await PDFDocument.create();
+          const mode = document.getElementById('opt-img-size')?.value || 'a4';
+          const margin = parseInt(document.getElementById('opt-img-margin')?.value || '24', 10);
+          for (const f of state.toolFiles) {
+            const isPng = f.type === 'image/png' || f.name.toLowerCase().endsWith('.png');
+            const img = isPng ? await doc.embedPng(f.bytes) : await doc.embedJpg(f.bytes);
+            if (mode === 'fit') {
+              const p = doc.addPage([img.width + margin * 2, img.height + margin * 2]);
+              p.drawImage(img, { x: margin, y: margin, width: img.width, height: img.height });
+            } else {
+              const [pw, ph] = mode === 'letter' ? PageSizes.Letter : PageSizes.A4;
+              const p = doc.addPage([pw, ph]);
+              const availW = pw - margin * 2;
+              const availH = ph - margin * 2;
+              const ratio = Math.min(availW / img.width, availH / img.height);
+              const dw = img.width * ratio;
+              const dh = img.height * ratio;
+              p.drawImage(img, { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh });
+            }
+          }
+          const out = await doc.save();
+          setToolProgress(100, 'Complete!');
+          downloadBytes(out, 'pothgula-images.pdf');
+          recordHistory('JPG/PNG to PDF', 'pothgula-images.pdf', out.length);
+          showToast('Images converted to PDF!', 'success');
+          return;
+        }
+
+        if (tool.id === 'pdf-to-jpg' || tool.id === 'pdf-to-png') {
+          const ext = tool.id === 'pdf-to-png' ? 'png' : 'jpg';
+          const mime = ext === 'png' ? 'image/png' : 'image/jpeg';
+          const pdfJs = await pdfjsLib.getDocument({ data: state.toolFiles[0].bytes.slice() }).promise;
+          state.pdfToImgResults = [];
+          for (let i = 1; i <= pdfJs.numPages; i++) {
+            setToolProgress(Math.round((i / pdfJs.numPages) * 95), `Rendering page ${i} of ${pdfJs.numPages}...`);
+            const page = await pdfJs.getPage(i);
+            const vp = page.getViewport({ scale: 1.8 });
+            const c = document.createElement('canvas');
+            c.width = vp.width;
+            c.height = vp.height;
+            await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+            state.pdfToImgResults.push({ dataUrl: c.toDataURL(mime, 0.92), ext });
+          }
+          setToolProgress(100, 'Done!');
+          recordHistory(tool.name.en, state.toolFiles[0].name, state.toolFiles[0].size);
+          renderApp();
+          showToast(`Rendered ${state.pdfToImgResults.length} page(s) to ${ext.toUpperCase()}!`, 'success');
+          return;
+        }
+
+        if (tool.id === 'txt-to-pdf') {
+          const title = document.getElementById('opt-txt-title')?.value || 'Document';
+          const body = document.getElementById('opt-txt-body')?.value || '';
+          const doc = await PDFDocument.create();
+          const page = doc.addPage(PageSizes.A4);
+          const titlePng = renderUnicodeTextToPng(title, { fontSize: 20, color: '#0B1F3A', bold: true, maxWidth: 500 });
+          const embTitle = await doc.embedPng(titlePng.dataUrl);
+          page.drawImage(embTitle, { x: 46, y: 780 - titlePng.height, width: titlePng.width, height: titlePng.height });
+
+          const bodyPng = renderUnicodeTextToPng(body, { fontSize: 13, color: '#1E293B', maxWidth: 500 });
+          const embBody = await doc.embedPng(bodyPng.dataUrl);
+          const scaleFit = Math.min(1, 690 / bodyPng.height);
+          page.drawImage(embBody, { x: 46, y: 740 - bodyPng.height * scaleFit, width: bodyPng.width * scaleFit, height: bodyPng.height * scaleFit });
+
+          const out = await doc.save();
+          setToolProgress(100, 'Complete!');
+          downloadBytes(out, 'pothgula-text.pdf');
+          recordHistory('TXT to PDF', 'pothgula-text.pdf', out.length);
+          showToast('Bilingual PDF created!', 'success');
+          return;
+        }
+
+        if (tool.id === 'extract-text') {
+          const pdfJs = await pdfjsLib.getDocument({ data: state.toolFiles[0].bytes.slice() }).promise;
+          state.extractedTextPages = [];
+          for (let i = 1; i <= pdfJs.numPages; i++) {
+            const page = await pdfJs.getPage(i);
+            const content = await page.getTextContent();
+            const text = content.items.map(it => it.str).join(' ');
+            state.extractedTextPages.push(text || '(No embedded text on this page)');
+          }
+          setToolProgress(100, 'Done!');
+          recordHistory('Extract Text', state.toolFiles[0].name, state.toolFiles[0].size);
+          renderApp();
+          showToast('Text extracted successfully!', 'success');
+          return;
+        }
+
+        if (tool.id === 'edit-metadata') {
+          const doc = await PDFDocument.load(state.toolFiles[0].bytes);
+          doc.setTitle(document.getElementById('opt-meta-title')?.value || '');
+          doc.setAuthor(document.getElementById('opt-meta-author')?.value || '');
+          doc.setSubject(document.getElementById('opt-meta-subject')?.value || '');
+          const kw = (document.getElementById('opt-meta-keywords')?.value || '').split(',').map(s => s.trim()).filter(Boolean);
+          doc.setKeywords(kw);
+          const out = await doc.save();
+          setToolProgress(100, 'Complete!');
+          downloadBytes(out, 'pothgula-metadata.pdf');
+          recordHistory('Edit Metadata', 'pothgula-metadata.pdf', out.length);
+          showToast('PDF metadata updated!', 'success');
+          return;
+        }
+
+        if (tool.id === 'change-page-size') {
+          const target = document.getElementById('opt-resize-target')?.value || 'a4';
+          const sizes = { a4: PageSizes.A4, letter: PageSizes.Letter, legal: PageSizes.Legal, a5: PageSizes.A5 };
+          const [tw, th] = sizes[target] || PageSizes.A4;
+          const src = await PDFDocument.load(state.toolFiles[0].bytes);
+          const outDoc = await PDFDocument.create();
+          for (let i = 0; i < src.getPageCount(); i++) {
+            const [emb] = await outDoc.embedPdf(src, [i]);
+            const p = outDoc.addPage([tw, th]);
+            const ratio = Math.min(tw / emb.width, th / emb.height);
+            const dw = emb.width * ratio;
+            const dh = emb.height * ratio;
+            p.drawPage(emb, { x: (tw - dw) / 2, y: (th - dh) / 2, width: dw, height: dh });
+          }
+          const out = await outDoc.save();
+          setToolProgress(100, 'Complete!');
+          downloadBytes(out, `pothgula-${target}.pdf`);
+          recordHistory('Change Page Size', `pothgula-${target}.pdf`, out.length);
+          showToast(`Resized all pages to ${target.toUpperCase()}!`, 'success');
+          return;
+        }
+
+        if (tool.id === 'compress') {
+          const src = await PDFDocument.load(state.toolFiles[0].bytes);
+          src.setProducer('POTHGULA PDF TOOLS');
+          const out = await src.save({ useObjectStreams: true, addDefaultPage: false });
+          setToolProgress(100, 'Complete!');
+          const origSz = state.toolFiles[0].size;
+          downloadBytes(out, 'pothgula-optimized.pdf');
+          recordHistory('Compress PDF', 'pothgula-optimized.pdf', out.length);
+          showToast(`Optimized: ${formatBytes(origSz)} → ${formatBytes(out.length)}`, 'success');
+          return;
+        }
+      } catch (err) {
+        showToast(`Error: ${err.message || 'Processing failed'}`, 'error');
+      }
+    }
+
+    // =========================================================================
+    // 13. INTERACTIVE PDF EDITOR ENGINE
+    // =========================================================================
+    async function loadPdfIntoEditor(bytes, fileName) {
+      try {
+        const copy1 = bytes.slice();
+        const copy2 = bytes.slice();
+        const pdfDocJs = await pdfjsLib.getDocument({ data: copy1 }).promise;
+        state.editor.pdfBytes = copy2;
+        state.editor.pdfDocJs = pdfDocJs;
+        state.editor.fileName = fileName;
+        state.editor.numPages = pdfDocJs.numPages;
+        state.editor.currentPage = 1;
+        state.editor.annotations = {};
+        state.editor.undoStack = [];
+        state.editor.redoStack = [];
+        state.editor.pageOrder = Array.from({ length: pdfDocJs.numPages }, (_, i) => ({ origPage: i + 1, rotation: 0 }));
+        state.view = 'editor';
+        renderApp();
+        await renderEditorPage();
+        showToast(`Opened "${fileName}" (${pdfDocJs.numPages} pages)`, 'success');
+      } catch (e) {
+        showToast('Could not open PDF file.', 'error');
+      }
+    }
+
+    async function renderEditorPage() {
+      const ed = state.editor;
+      if (!ed.pdfDocJs || !ed.pageOrder.length) return;
+      const pdfCanvas = document.getElementById('ed-pdf-canvas');
+      const overlay = document.getElementById('ed-overlay-canvas');
+      if (!pdfCanvas || !overlay) return;
+
+      const pgInfo = ed.pageOrder[ed.currentPage - 1];
+      if (!pgInfo) return;
+      const page = await ed.pdfDocJs.getPage(pgInfo.origPage);
+      const vp = page.getViewport({ scale: ed.scale, rotation: (page.rotate + pgInfo.rotation) % 360 });
+
+      pdfCanvas.width = vp.width;
+      pdfCanvas.height = vp.height;
+      overlay.width = vp.width;
+      overlay.height = vp.height;
+
+      await page.render({ canvasContext: pdfCanvas.getContext('2d'), viewport: vp }).promise;
+      redrawEditorAnnotations();
+    }
+
+    function redrawEditorAnnotations() {
+      const ed = state.editor;
+      const overlay = document.getElementById('ed-overlay-canvas');
+      if (!overlay) return;
+      const ctx = overlay.getContext('2d');
+      ctx.clearRect(0, 0, overlay.width, overlay.height);
+      const list = ed.annotations[ed.currentPage] || [];
+      const w = overlay.width;
+      const h = overlay.height;
+
+      for (const ann of list) {
+        if (ann.type === 'text') {
+          ctx.font = `600 ${Math.round(ann.fontSize * ed.scale)}px "Noto Sans Sinhala", "Inter", sans-serif`;
+          ctx.fillStyle = ann.color;
+          ctx.textBaseline = 'top';
+          ctx.fillText(ann.text, ann.nx * w, ann.ny * h);
+        } else if (ann.type === 'rect' || ann.type === 'highlight' || ann.type === 'redact') {
+          ctx.fillStyle = ann.type === 'redact' ? '#000000' : (ann.type === 'highlight' ? 'rgba(250, 204, 21, 0.42)' : 'transparent');
+          if (ann.type !== 'rect') ctx.fillRect(ann.nx * w, ann.ny * h, ann.nw * w, ann.nh * h);
+          if (ann.type === 'rect') {
+            ctx.strokeStyle = ann.color;
+            ctx.lineWidth = ann.lineWidth;
+            ctx.strokeRect(ann.nx * w, ann.ny * h, ann.nw * w, ann.nh * h);
+          }
+        } else if (ann.type === 'draw' && ann.points.length > 1) {
+          ctx.strokeStyle = ann.color;
+          ctx.lineWidth = ann.lineWidth;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(ann.points[0].nx * w, ann.points[0].ny * h);
+          for (let i = 1; i < ann.points.length; i++) {
+            ctx.lineTo(ann.points[i].nx * w, ann.points[i].ny * h);
+          }
+          ctx.stroke();
+        } else if (ann.type === 'image' && ann.imgEl) {
+          ctx.drawImage(ann.imgEl, ann.nx * w, ann.ny * h, ann.nw * w, ann.nh * h);
+        }
+      }
+    }
+
+    function pushEditorAnnotation(ann) {
+      const ed = state.editor;
+      const p = ed.currentPage;
+      if (!ed.annotations[p]) ed.annotations[p] = [];
+      ed.annotations[p].push(ann);
+      ed.undoStack.push({ page: p, ann });
+      ed.redoStack = [];
+      redrawEditorAnnotations();
+    }
+
+    async function exportEditedPdf() {
+      const ed = state.editor;
+      if (!ed.pdfBytes || !ed.pageOrder.length) {
+        showToast('Please open a PDF first.', 'warning');
+        return;
+      }
+      try {
+        const { PDFDocument, rgb, degrees } = PDFLib;
+        const src = await PDFDocument.load(ed.pdfBytes.slice());
+        const outDoc = await PDFDocument.create();
+
+        for (let idx = 0; idx < ed.pageOrder.length; idx++) {
+          const pgInfo = ed.pageOrder[idx];
+          const [page] = await outDoc.copyPages(src, [pgInfo.origPage - 1]);
+          if (pgInfo.rotation) {
+            page.setRotation(degrees((page.getRotation().angle + pgInfo.rotation) % 360));
+          }
+          outDoc.addPage(page);
+          const { width, height } = page.getSize();
+          const anns = ed.annotations[idx + 1] || [];
+
+          for (const ann of anns) {
+            if (ann.type === 'text') {
+              const png = renderUnicodeTextToPng(ann.text, { fontSize: ann.fontSize, color: ann.color, bold: true, maxWidth: width - 40 });
+              const emb = await outDoc.embedPng(png.dataUrl);
+              const px = ann.nx * width;
+              const py = height - (ann.ny * height) - png.height;
+              page.drawImage(emb, { x: px, y: py, width: png.width, height: png.height });
+            } else if (ann.type === 'highlight' || ann.type === 'redact' || ann.type === 'rect') {
+              const rx = ann.nx * width;
+              const rw = ann.nw * width;
+              const rh = ann.nh * height;
+              const ry = height - (ann.ny * height) - rh;
+              if (ann.type === 'redact') {
+                page.drawRectangle({ x: rx, y: ry, width: rw, height: rh, color: rgb(0, 0, 0) });
+              } else if (ann.type === 'highlight') {
+                page.drawRectangle({ x: rx, y: ry, width: rw, height: rh, color: rgb(0.98, 0.8, 0.08), opacity: 0.38 });
+              } else {
+                const c = hexToRgb01(ann.color);
+                page.drawRectangle({ x: rx, y: ry, width: rw, height: rh, borderColor: rgb(c.r, c.g, c.b), borderWidth: ann.lineWidth || 2 });
+              }
+            } else if (ann.type === 'draw' && ann.points.length > 1) {
+              const c = hexToRgb01(ann.color);
+              for (let i = 1; i < ann.points.length; i++) {
+                const p0 = ann.points[i - 1];
+                const p1 = ann.points[i];
+                page.drawLine({
+                  start: { x: p0.nx * width, y: height - p0.ny * height },
+                  end: { x: p1.nx * width, y: height - p1.ny * height },
+                  thickness: ann.lineWidth || 2,
+                  color: rgb(c.r, c.g, c.b),
+                });
+              }
+            } else if (ann.type === 'image' && ann.dataUrl) {
+              const isPng = ann.dataUrl.startsWith('data:image/png');
+              const emb = isPng ? await outDoc.embedPng(ann.dataUrl) : await outDoc.embedJpg(ann.dataUrl);
+              const ix = ann.nx * width;
+              const iw = ann.nw * width;
+              const ih = ann.nh * height;
+              const iy = height - (ann.ny * height) - ih;
+              page.drawImage(emb, { x: ix, y: iy, width: iw, height: ih });
+            }
+          }
+        }
+
+        const outBytes = await outDoc.save();
+        const outName = `edited-${ed.fileName || 'document.pdf'}`;
+        downloadBytes(outBytes, outName);
+        recordHistory('PDF Editor', outName, outBytes.length);
+        showToast('Edited PDF saved & downloaded!', 'success');
+      } catch (err) {
+        showToast(`Export error: ${err.message}`, 'error');
+      }
+    }
+
+    function hexToRgb01(hex) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '#1D4ED8');
+      if (!m) return { r: 0.11, g: 0.31, b: 0.85 };
+      return { r: parseInt(m[1], 16) / 255, g: parseInt(m[2], 16) / 255, b: parseInt(m[3], 16) / 255 };
+    }
+
+    // =========================================================================
+    // 14. SIGNATURE PAD MODAL LOGIC
+    // =========================================================================
+    let sigColor = '#0B1F3A';
+    let sigMode = 'draw';
+    let sigDrawing = false;
+
+    function openSignatureModal() {
+      document.getElementById('sig-modal').classList.remove('hidden');
+      const c = document.getElementById('sig-canvas');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      refreshIcons();
+    }
+
+    function initSignatureModalListeners() {
+      const modal = document.getElementById('sig-modal');
+      const canvas = document.getElementById('sig-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const getPos = e => {
+        const r = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: (pt.clientX - r.left) * (canvas.width / r.width), y: (pt.clientY - r.top) * (canvas.height / r.height) };
+      };
+
+      const start = e => {
+        sigDrawing = true;
+        const p = getPos(e);
+        ctx.strokeStyle = sigColor;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      const move = e => {
+        if (!sigDrawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      const end = () => { sigDrawing = false; };
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('touchend', end);
+
+      document.querySelectorAll('[data-sig-color]').forEach(btn => {
+        btn.addEventListener('click', () => { sigColor = btn.getAttribute('data-sig-color'); });
+      });
+      document.getElementById('sig-clear-btn').addEventListener('click', () => ctx.clearRect(0, 0, canvas.width, canvas.height));
+      document.getElementById('sig-tab-draw').addEventListener('click', () => {
+        sigMode = 'draw';
+        document.getElementById('sig-draw-panel').classList.remove('hidden');
+        document.getElementById('sig-type-panel').classList.add('hidden');
+        document.getElementById('sig-tab-draw').className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-royal-600 text-white';
+        document.getElementById('sig-tab-type').className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-800';
+      });
+      document.getElementById('sig-tab-type').addEventListener('click', () => {
+        sigMode = 'type';
+        document.getElementById('sig-draw-panel').classList.add('hidden');
+        document.getElementById('sig-type-panel').classList.remove('hidden');
+        document.getElementById('sig-tab-type').className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-royal-600 text-white';
+        document.getElementById('sig-tab-draw').className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-800';
+      });
+      document.getElementById('sig-type-input').addEventListener('input', e => {
+        document.getElementById('sig-type-preview').textContent = e.target.value || 'Signature';
+      });
+      document.getElementById('close-sig-btn').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('sig-cancel-btn').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('sig-apply-btn').addEventListener('click', () => {
+        let dataUrl;
+        if (sigMode === 'draw') {
+          dataUrl = canvas.toDataURL('image/png');
+        } else {
+          const txt = document.getElementById('sig-type-input').value.trim() || 'Signature';
+          dataUrl = renderUnicodeTextToPng(txt, { fontSize: 32, color: sigColor, bold: false, maxWidth: 340 }).dataUrl;
+        }
+        state.editor.pendingImageDataUrl = dataUrl;
+        state.editor.activeTool = 'image';
+        modal.classList.add('hidden');
+        showToast('Signature ready! Click on the PDF page to place it.', 'success');
+      });
+    }
+
+    // =========================================================================
+    // 15. VIEW EVENT LISTENERS
+    // =========================================================================
+    function attachViewListeners() {
+      // Open tool buttons
+      document.querySelectorAll('[data-open-tool]').forEach(btn => {
+        btn.addEventListener('click', () => openTool(btn.getAttribute('data-open-tool')));
+      });
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => navigate(btn.getAttribute('data-nav')));
+      });
+      document.querySelectorAll('[data-filter-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.toolsCategoryFilter = btn.getAttribute('data-filter-cat');
+          navigate('tools');
+        });
+      });
+
+      // Home listeners
+      const homeSearch = document.getElementById('home-search-input');
+      if (homeSearch) {
+        homeSearch.addEventListener('input', e => {
+          state.searchQuery = e.target.value;
+          renderApp();
+          const inp = document.getElementById('home-search-input');
+          if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        });
+      }
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+      if (clearSearchBtn) clearSearchBtn.addEventListener('click', () => { state.searchQuery = ''; renderApp(); });
+
+      const heroUploadBtn = document.getElementById('hero-upload-btn');
+      const heroFileInput = document.getElementById('hero-file-input');
+      if (heroUploadBtn && heroFileInput) {
+        heroUploadBtn.addEventListener('click', () => heroFileInput.click());
+        heroFileInput.addEventListener('change', async e => {
+          const f = e.target.files[0];
+          if (f) await loadPdfIntoEditor(new Uint8Array(await f.arrayBuffer()), f.name);
+        });
+      }
+      const heroDrop = document.getElementById('hero-drop-zone');
+      if (heroDrop) {
+        heroDrop.addEventListener('dragover', e => { e.preventDefault(); heroDrop.classList.add('drop-zone-active'); });
+        heroDrop.addEventListener('dragleave', () => heroDrop.classList.remove('drop-zone-active'));
+        heroDrop.addEventListener('drop', async e => {
+          e.preventDefault();
+          heroDrop.classList.remove('drop-zone-active');
+          const f = e.dataTransfer.files[0];
+          if (f && f.name.toLowerCase().endsWith('.pdf')) {
+            await loadPdfIntoEditor(new Uint8Array(await f.arrayBuffer()), f.name);
+          } else {
+            showToast('Please drop a valid .pdf file.', 'warning');
+          }
+        });
+      }
+      const heroSampleBtn = document.getElementById('hero-sample-btn');
+      if (heroSampleBtn) {
+        heroSampleBtn.addEventListener('click', async () => {
+          const bytes = await generateSampleBilingualPdfBytes();
+          await loadPdfIntoEditor(bytes, 'pothgula-sample-bilingual.pdf');
+        });
+      }
+
+      // All Tools View listeners
+      const allSearch = document.getElementById('all-tools-search');
+      if (allSearch) {
+        allSearch.addEventListener('input', e => {
+          state.searchQuery = e.target.value;
+          renderApp();
+          const inp = document.getElementById('all-tools-search');
+          if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        });
+      }
+      document.querySelectorAll('[data-cat-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.toolsCategoryFilter = btn.getAttribute('data-cat-tab');
+          renderApp();
+        });
+      });
+
+      // Tool Workspace listeners
+      const tool = TOOLS.find(x => x.id === state.activeToolId);
+      const toolInput = document.getElementById('tool-file-input');
+      const toolSelectBtn = document.getElementById('tool-select-btn');
+      if (toolInput && toolSelectBtn && tool) {
+        toolSelectBtn.addEventListener('click', () => toolInput.click());
+        toolInput.addEventListener('change', e => handleToolFileUpload(Array.from(e.target.files), tool));
+      }
+      const toolDrop = document.getElementById('tool-drop-zone');
+      if (toolDrop && tool) {
+        toolDrop.addEventListener('dragover', e => { e.preventDefault(); toolDrop.classList.add('drop-zone-active'); });
+        toolDrop.addEventListener('dragleave', () => toolDrop.classList.remove('drop-zone-active'));
+        toolDrop.addEventListener('drop', e => {
+          e.preventDefault();
+          toolDrop.classList.remove('drop-zone-active');
+          handleToolFileUpload(Array.from(e.dataTransfer.files), tool);
+        });
+      }
+      const toolSampleBtn = document.getElementById('tool-sample-btn');
+      if (toolSampleBtn && tool) {
+        toolSampleBtn.addEventListener('click', async () => {
+          const bytes = await generateSampleBilingualPdfBytes();
+          const file = new File([bytes], 'pothgula-sample-bilingual.pdf', { type: 'application/pdf' });
+          await handleToolFileUpload([file], tool);
+          showToast('Loaded 2-page bilingual sample PDF!', 'success');
+        });
+      }
+      document.querySelectorAll('[data-remove-file]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.toolFiles.splice(parseInt(btn.getAttribute('data-remove-file'), 10), 1);
+          renderApp();
+        });
+      });
+      document.querySelectorAll('[data-move-up]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-move-up'), 10);
+          if (idx > 0) {
+            [state.toolFiles[idx - 1], state.toolFiles[idx]] = [state.toolFiles[idx], state.toolFiles[idx - 1]];
+            renderApp();
+          }
+        });
+      });
+      document.querySelectorAll('[data-move-down]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-move-down'), 10);
+          if (idx < state.toolFiles.length - 1) {
+            [state.toolFiles[idx + 1], state.toolFiles[idx]] = [state.toolFiles[idx], state.toolFiles[idx + 1]];
+            renderApp();
+          }
+        });
+      });
+
+      // Organize pages controls
+      document.querySelectorAll('[data-org-left]').forEach(btn => btn.addEventListener('click', () => {
+        const i = parseInt(btn.getAttribute('data-org-left'), 10);
+        if (i > 0) { [state.organizePages[i - 1], state.organizePages[i]] = [state.organizePages[i], state.organizePages[i - 1]]; renderApp(); }
+      }));
+      document.querySelectorAll('[data-org-right]').forEach(btn => btn.addEventListener('click', () => {
+        const i = parseInt(btn.getAttribute('data-org-right'), 10);
+        if (i < state.organizePages.length - 1) { [state.organizePages[i + 1], state.organizePages[i]] = [state.organizePages[i], state.organizePages[i + 1]]; renderApp(); }
+      }));
+      document.querySelectorAll('[data-org-rot]').forEach(btn => btn.addEventListener('click', () => {
+        const i = parseInt(btn.getAttribute('data-org-rot'), 10);
+        state.organizePages[i].rotation = (state.organizePages[i].rotation + 90) % 360;
+        renderApp();
+      }));
+      document.querySelectorAll('[data-org-dup]').forEach(btn => btn.addEventListener('click', () => {
+        const i = parseInt(btn.getAttribute('data-org-dup'), 10);
+        state.organizePages.splice(i + 1, 0, { ...state.organizePages[i] });
+        renderApp();
+      }));
+      document.querySelectorAll('[data-org-del]').forEach(btn => btn.addEventListener('click', () => {
+        const i = parseInt(btn.getAttribute('data-org-del'), 10);
+        state.organizePages[i].deleted = !state.organizePages[i].deleted;
+        renderApp();
+      }));
+
+      // Singlish helper on watermark & txt-to-pdf
+      const wmText = document.getElementById('opt-wm-text');
+      const wmSing = document.getElementById('opt-wm-singlish');
+      if (wmText && wmSing) {
+        wmText.addEventListener('keydown', e => {
+          if (wmSing.checked && e.key === ' ') {
+            const parts = wmText.value.split(' ');
+            parts[parts.length - 1] = convertSinglishToSinhala(parts[parts.length - 1]);
+            wmText.value = parts.join(' ');
+          }
+        });
+      }
+      const txtBody = document.getElementById('opt-txt-body');
+      const txtSing = document.getElementById('opt-txt-singlish');
+      if (txtBody && txtSing) {
+        txtBody.addEventListener('keydown', e => {
+          if (txtSing.checked && (e.key === ' ' || e.key === 'Enter')) {
+            const parts = txtBody.value.split(' ');
+            parts[parts.length - 1] = convertSinglishToSinhala(parts[parts.length - 1]);
+            txtBody.value = parts.join(' ');
+          }
+        });
+      }
+
+      const runBtn = document.getElementById('run-tool-btn');
+      if (runBtn) runBtn.addEventListener('click', runActiveTool);
+
+      const copyExtBtn = document.getElementById('copy-extracted-btn');
+      if (copyExtBtn) {
+        copyExtBtn.addEventListener('click', () => {
+          const text = state.extractedTextPages.join('\n\n');
+          if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+          showToast('Extracted text copied!', 'success');
+        });
+      }
+      const dlExtBtn = document.getElementById('dl-extracted-btn');
+      if (dlExtBtn) {
+        dlExtBtn.addEventListener('click', () => {
+          const text = state.extractedTextPages.map((s, i) => `--- Page ${i + 1} ---\n${s}`).join('\n\n');
+          downloadBytes(new TextEncoder().encode(text), 'pothgula-extracted-text.txt', 'text/plain;charset=utf-8');
+        });
+      }
+
+      // Editor Workspace listeners
+      if (state.view === 'editor') attachEditorListeners();
+
+      // AI Studio listeners
+      document.querySelectorAll('[data-ai-tool]').forEach(btn => {
+        btn.addEventListener('click', () => { state.ai.activeTool = btn.getAttribute('data-ai-tool'); renderApp(); });
+      });
+      const aiUpBtn = document.getElementById('ai-upload-btn');
+      const aiFileInp = document.getElementById('ai-file-input');
+      if (aiUpBtn && aiFileInp) {
+        aiUpBtn.addEventListener('click', () => aiFileInp.click());
+        aiFileInp.addEventListener('change', async e => {
+          const f = e.target.files[0];
+          if (f) await loadPdfForAi(new Uint8Array(await f.arrayBuffer()), f.name);
+        });
+      }
+      const aiSampleBtn = document.getElementById('ai-sample-btn');
+      if (aiSampleBtn) {
+        aiSampleBtn.addEventListener('click', async () => {
+          const bytes = await generateSampleBilingualPdfBytes();
+          await loadPdfForAi(bytes, 'pothgula-sample-bilingual.pdf');
+        });
+      }
+      const aiRunBtn = document.getElementById('ai-run-btn');
+      if (aiRunBtn) {
+        aiRunBtn.addEventListener('click', () => {
+          showToast('AI backend endpoint not configured yet. Connect FastAPI + AI_PROVIDER_API_KEY to enable live AI generation.', 'warning');
+        });
+      }
+
+      // Pricing listeners
+      document.querySelectorAll('[data-billing]').forEach(btn => {
+        btn.addEventListener('click', () => { state.billingCycle = btn.getAttribute('data-billing'); renderApp(); });
+      });
+      const payBtn = document.getElementById('payhere-btn');
+      if (payBtn) {
+        payBtn.addEventListener('click', () => {
+          showToast('PayHere Checkout requires PAYHERE_MERCHANT_ID and server-side webhook verification (/api/payment/webhook).', 'info');
+        });
+      }
+
+      // Dashboard listeners
+      const clearHist = document.getElementById('clear-history-btn');
+      if (clearHist) clearHist.addEventListener('click', () => { state.history = []; renderApp(); showToast('Session history cleared.', 'info'); });
+
+      // Admin listeners
+      const saveMb = document.getElementById('admin-save-mb');
+      if (saveMb) {
+        saveMb.addEventListener('click', () => {
+          const val = parseInt(document.getElementById('admin-max-mb')?.value || '25', 10);
+          state.maxUploadMb = Math.max(1, Math.min(200, val));
+          showToast(`Max upload limit set to ${state.maxUploadMb} MB.`, 'success');
+        });
+      }
+      document.querySelectorAll('[data-admin-toggle]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const id = cb.getAttribute('data-admin-toggle');
+          if (cb.checked) state.disabledTools.delete(id);
+          else state.disabledTools.add(id);
+          renderApp();
+        });
+      });
+
+      // Contact form
+      const contactForm = document.getElementById('contact-form');
+      if (contactForm) {
+        contactForm.addEventListener('submit', e => {
+          e.preventDefault();
+          contactForm.reset();
+          showToast('Thank you! Your feedback has been recorded in this session.', 'success');
+        });
+      }
+    }
+
+    async function loadPdfForAi(bytes, fileName) {
+      try {
+        const pdfJs = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+        let full = '';
+        for (let i = 1; i <= pdfJs.numPages; i++) {
+          const p = await pdfJs.getPage(i);
+          const c = await p.getTextContent();
+          full += `[Page ${i}] ` + c.items.map(it => it.str).join(' ') + '\n\n';
+        }
+        const chunks = [];
+        for (let i = 0; i < full.length; i += 600) chunks.push(full.slice(i, i + 600));
+        state.ai.fileName = fileName;
+        state.ai.pageCount = pdfJs.numPages;
+        state.ai.extractedText = full.trim();
+        state.ai.chunks = chunks;
+        renderApp();
+        showToast(`Extracted ${pdfJs.numPages} page(s) into ${chunks.length} RAG chunk(s).`, 'success');
+      } catch (e) {
+        showToast('Could not parse PDF for AI Studio.', 'error');
+      }
+    }
+
+    function attachEditorListeners() {
+      const ed = state.editor;
+      const openBtn = document.getElementById('editor-open-btn');
+      const emptyOpen = document.getElementById('editor-empty-open');
+      const fileInp = document.getElementById('editor-file-input');
+      const imgInp = document.getElementById('editor-img-input');
+
+      if (openBtn && fileInp) openBtn.addEventListener('click', () => fileInp.click());
+      if (emptyOpen && fileInp) emptyOpen.addEventListener('click', () => fileInp.click());
+      if (fileInp) {
+        fileInp.addEventListener('change', async e => {
+          const f = e.target.files[0];
+          if (f) await loadPdfIntoEditor(new Uint8Array(await f.arrayBuffer()), f.name);
+        });
+      }
+      if (imgInp) {
+        imgInp.addEventListener('change', e => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            ed.pendingImageDataUrl = reader.result;
+            showToast('Image loaded! Click on the PDF page to place it.', 'success');
+          };
+          reader.readAsDataURL(f);
+        });
+      }
+
+      const sampleTrigger = async () => {
+        const bytes = await generateSampleBilingualPdfBytes();
+        await loadPdfIntoEditor(bytes, 'pothgula-sample-bilingual.pdf');
+      };
+      const sBtn = document.getElementById('editor-sample-btn');
+      const esBtn = document.getElementById('editor-empty-sample');
+      if (sBtn) sBtn.addEventListener('click', sampleTrigger);
+      if (esBtn) esBtn.addEventListener('click', sampleTrigger);
+
+      document.querySelectorAll('[data-ed-tool]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tl = btn.getAttribute('data-ed-tool');
+          ed.activeTool = tl;
+          if (tl === 'signature') openSignatureModal();
+          else if (tl === 'image' && imgInp) imgInp.click();
+          renderApp();
+          renderEditorPage();
+        });
+      });
+
+      const singBtn = document.getElementById('ed-singlish-toggle');
+      if (singBtn) {
+        singBtn.addEventListener('click', () => {
+          ed.singlishEnabled = !ed.singlishEnabled;
+          renderApp();
+          renderEditorPage();
+        });
+      }
+
+      const txtInp = document.getElementById('ed-text-input');
+      if (txtInp) {
+        txtInp.addEventListener('keydown', e => {
+          if (ed.singlishEnabled && e.key === ' ') {
+            const words = txtInp.value.split(' ');
+            words[words.length - 1] = convertSinglishToSinhala(words[words.length - 1]);
+            txtInp.value = words.join(' ');
+          }
+        });
+      }
+
+      const colorPicker = document.getElementById('ed-color-picker');
+      if (colorPicker) {
+        colorPicker.addEventListener('input', e => {
+          if (ed.activeTool === 'text') ed.textColor = e.target.value;
+          else ed.strokeColor = e.target.value;
+        });
+      }
+      const sizeInp = document.getElementById('ed-size-input');
+      if (sizeInp) {
+        sizeInp.addEventListener('input', e => {
+          const v = parseInt(e.target.value, 10) || 16;
+          if (ed.activeTool === 'text') ed.fontSize = v;
+          else ed.strokeWidth = Math.max(1, Math.min(24, v));
+        });
+      }
+
+      const zoomIn = document.getElementById('ed-zoom-in');
+      const zoomOut = document.getElementById('ed-zoom-out');
+      if (zoomIn) zoomIn.addEventListener('click', () => { ed.scale = Math.min(2.4, +(ed.scale + 0.2).toFixed(2)); renderApp(); renderEditorPage(); });
+      if (zoomOut) zoomOut.addEventListener('click', () => { ed.scale = Math.max(0.6, +(ed.scale - 0.2).toFixed(2)); renderApp(); renderEditorPage(); });
+
+      const prevP = document.getElementById('ed-prev-page');
+      const nextP = document.getElementById('ed-next-page');
+      if (prevP) prevP.addEventListener('click', () => { if (ed.currentPage > 1) { ed.currentPage--; renderApp(); renderEditorPage(); } });
+      if (nextP) nextP.addEventListener('click', () => { if (ed.currentPage < ed.pageOrder.length) { ed.currentPage++; renderApp(); renderEditorPage(); } });
+
+      document.querySelectorAll('[data-ed-select-page]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ed.currentPage = parseInt(btn.getAttribute('data-ed-select-page'), 10);
+          renderApp();
+          renderEditorPage();
+        });
+      });
+
+      const rotBtn = document.getElementById('ed-rotate-page');
+      if (rotBtn) rotBtn.addEventListener('click', () => {
+        if (!ed.pageOrder.length) return;
+        ed.pageOrder[ed.currentPage - 1].rotation = (ed.pageOrder[ed.currentPage - 1].rotation + 90) % 360;
+        renderApp();
+        renderEditorPage();
+      });
+      const delBtn = document.getElementById('ed-delete-page');
+      if (delBtn) delBtn.addEventListener('click', () => {
+        if (ed.pageOrder.length <= 1) { showToast('Cannot delete the last remaining page.', 'warning'); return; }
+        ed.pageOrder.splice(ed.currentPage - 1, 1);
+        ed.numPages = ed.pageOrder.length;
+        ed.currentPage = Math.min(ed.currentPage, ed.numPages);
+        renderApp();
+        renderEditorPage();
+      });
+
+      const undoBtn = document.getElementById('ed-undo-btn');
+      if (undoBtn) undoBtn.addEventListener('click', () => {
+        const last = ed.undoStack.pop();
+        if (!last) return;
+        const arr = ed.annotations[last.page] || [];
+        const i = arr.lastIndexOf(last.ann);
+        if (i >= 0) arr.splice(i, 1);
+        ed.redoStack.push(last);
+        redrawEditorAnnotations();
+      });
+      const redoBtn = document.getElementById('ed-redo-btn');
+      if (redoBtn) redoBtn.addEventListener('click', () => {
+        const item = ed.redoStack.pop();
+        if (!item) return;
+        if (!ed.annotations[item.page]) ed.annotations[item.page] = [];
+        ed.annotations[item.page].push(item.ann);
+        ed.undoStack.push(item);
+        redrawEditorAnnotations();
+      });
+
+      const saveBtn = document.getElementById('ed-save-btn');
+      if (saveBtn) saveBtn.addEventListener('click', exportEditedPdf);
+
+      // Overlay Canvas Drawing & Placement
+      const overlay = document.getElementById('ed-overlay-canvas');
+      if (overlay) {
+        renderEditorPage();
+        const getNorm = e => {
+          const r = overlay.getBoundingClientRect();
+          const pt = e.touches ? e.touches[0] : e;
+          return {
+            nx: Math.max(0, Math.min(1, (pt.clientX - r.left) / r.width)),
+            ny: Math.max(0, Math.min(1, (pt.clientY - r.top) / r.height))
+          };
+        };
+
+        const onDown = e => {
+          const p = getNorm(e);
+          if (ed.activeTool === 'text') {
+            const rawVal = (document.getElementById('ed-text-input')?.value || '').trim();
+            if (!rawVal) {
+              showToast(state.lang === 'si' ? 'පළමුව ඉහළ කොටුවේ text එකක් ටයිප් කරන්න.' : 'Type your Sinhala or English text in the bar above first.', 'warning');
+              return;
+            }
+            const finalTxt = ed.singlishEnabled ? convertSinglishToSinhala(rawVal) : rawVal;
+            pushEditorAnnotation({ type: 'text', nx: p.nx, ny: p.ny, text: finalTxt, fontSize: ed.fontSize, color: ed.textColor });
+            return;
+          }
+          if (ed.activeTool === 'image') {
+            if (!ed.pendingImageDataUrl) {
+              showToast('Select an image or create a signature first.', 'warning');
+              return;
+            }
+            const imgEl = new Image();
+            imgEl.onload = () => {
+              const aspect = imgEl.height / imgEl.width;
+              const nw = 0.25;
+              const nh = Math.min(0.4, nw * aspect * (overlay.width / overlay.height));
+              pushEditorAnnotation({ type: 'image', nx: p.nx, ny: p.ny, nw, nh, dataUrl: ed.pendingImageDataUrl, imgEl });
+            };
+            imgEl.src = ed.pendingImageDataUrl;
+            return;
+          }
+          if (ed.activeTool === 'draw') {
+            ed.isDrawing = true;
+            ed.currentPath = { type: 'draw', color: ed.strokeColor, lineWidth: ed.strokeWidth, points: [p] };
+            return;
+          }
+          if (ed.activeTool === 'rect' || ed.activeTool === 'highlight' || ed.activeTool === 'redact') {
+            ed.isDrawing = true;
+            ed.dragStart = p;
+          }
+        };
+
+        const onMove = e => {
+          if (!ed.isDrawing) return;
+          e.preventDefault();
+          const p = getNorm(e);
+          const ctx = overlay.getContext('2d');
+          if (ed.activeTool === 'draw' && ed.currentPath) {
+            ed.currentPath.points.push(p);
+            redrawEditorAnnotations();
+            ctx.strokeStyle = ed.currentPath.color;
+            ctx.lineWidth = ed.currentPath.lineWidth;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(ed.currentPath.points[0].nx * overlay.width, ed.currentPath.points[0].ny * overlay.height);
+            for (const pt of ed.currentPath.points) ctx.lineTo(pt.nx * overlay.width, pt.ny * overlay.height);
+            ctx.stroke();
+          } else if (ed.dragStart) {
+            redrawEditorAnnotations();
+            const x = Math.min(ed.dragStart.nx, p.nx) * overlay.width;
+            const y = Math.min(ed.dragStart.ny, p.ny) * overlay.height;
+            const w = Math.abs(p.nx - ed.dragStart.nx) * overlay.width;
+            const h = Math.abs(p.ny - ed.dragStart.ny) * overlay.height;
+            if (ed.activeTool === 'redact') { ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h); }
+            else if (ed.activeTool === 'highlight') { ctx.fillStyle = 'rgba(250,204,21,0.42)'; ctx.fillRect(x, y, w, h); }
+            else { ctx.strokeStyle = ed.strokeColor; ctx.lineWidth = ed.strokeWidth; ctx.strokeRect(x, y, w, h); }
+          }
+        };
+
+        const onUp = e => {
+          if (!ed.isDrawing) return;
+          ed.isDrawing = false;
+          if (ed.activeTool === 'draw' && ed.currentPath) {
+            pushEditorAnnotation(ed.currentPath);
+            ed.currentPath = null;
+          } else if (ed.dragStart) {
+            const p = e.changedTouches ? getNorm({ touches: e.changedTouches }) : getNorm(e);
+            const nx = Math.min(ed.dragStart.nx, p.nx);
+            const ny = Math.min(ed.dragStart.ny, p.ny);
+            const nw = Math.abs(p.nx - ed.dragStart.nx);
+            const nh = Math.abs(p.ny - ed.dragStart.ny);
+            if (nw > 0.005 && nh > 0.005) {
+              pushEditorAnnotation({ type: ed.activeTool, nx, ny, nw, nh, color: ed.strokeColor, lineWidth: ed.strokeWidth });
+            }
+            ed.dragStart = null;
+          }
+        };
+
+        overlay.addEventListener('mousedown', onDown);
+        overlay.addEventListener('mousemove', onMove);
+        overlay.addEventListener('mouseup', onUp);
+        overlay.addEventListener('touchstart', onDown, { passive: false });
+        overlay.addEventListener('touchmove', onMove, { passive: false });
+        overlay.addEventListener('touchend', onUp);
+      }
+    }
+
+    // =========================================================================
+    // 16. GLOBAL HEADER & MODAL LISTENERS + INIT
+    // =========================================================================
+    document.getElementById('brand-logo-btn').addEventListener('click', () => navigate('home'));
+
+    document.getElementById('lang-toggle-btn').addEventListener('click', () => {
+      state.lang = state.lang === 'en' ? 'si' : 'en';
+      try { localStorage.setItem('pothgula_lang', state.lang); } catch (e) {}
+      renderApp();
+      showToast(state.lang === 'si' ? 'භාෂාව සිංහල වෙත මාරු කරන ලදී' : 'Language switched to English', 'info');
+    });
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      try { localStorage.setItem('pothgula_theme', state.theme); } catch (e) {}
+      updateStaticI18n();
+      refreshIcons();
+    });
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    });
+
+    const authModal = document.getElementById('auth-modal');
+    const openAuth = () => { authModal.classList.remove('hidden'); refreshIcons(); };
+    document.getElementById('open-auth-btn').addEventListener('click', openAuth);
+    document.getElementById('mobile-auth-btn').addEventListener('click', openAuth);
+    document.getElementById('close-auth-btn').addEventListener('click', () => authModal.classList.add('hidden'));
+    document.getElementById('auth-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const email = document.getElementById('auth-email-input').value.trim();
+      state.user = { loggedIn: true, email: email || 'user@local.pothgula', plan: 'Free (Local Workspace)' };
+      authModal.classList.add('hidden');
+      showToast(`Signed in locally as ${state.user.email}`, 'success');
+      if (state.view === 'dashboard') renderApp();
+    });
+
+    initSignatureModalListeners();
+    renderApp();
+  </script>
+</body>
+</html>
